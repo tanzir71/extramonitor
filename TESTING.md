@@ -43,3 +43,11 @@ Automated Ubuntu 24.04 checks verified all 187 `od-sender` tests (including VA-A
 3. Tap `"Open USB tethering"`, toggle USB tethering on, and confirm ExtraMonitor detects the RNDIS/NCM interface, upgrades the link to Cable, and preserves the PC's internet connectivity via `--elevated usb-metric` (`"Keep using this computer's own internet?"`).
 4. Verify `"Stay on Wi-Fi"` suppresses the card for that computer on subsequent cable plug-ins.
 5. Verify adb fallback works if `adb` is already installed on PATH, without ever installing `adb`.
+
+---
+
+## H10 — 240 fps Glass-to-Glass Latency Film (`08-MILESTONES.md`)
+1. Place a physical Android tablet (or iPad) next to the main monitor running a high-contrast millisecond counter across both screens.
+2. Film both screens together at **240 fps** and take **50 samples** over 5 GHz Wi-Fi and **50 samples** over USB cable.
+3. Verify the in-app delay reading agrees with the filmed median within **8 ms** and that `"Sharp text"` converges crisp small text within 300 ms while `"Save battery"` caps at 30 fps.
+4. Record the measured medians, p95, hardware, and date in `docs/numbers.json` (setting `"measured": true`) and `docs/measurements.md`.

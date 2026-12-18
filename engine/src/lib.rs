@@ -4,6 +4,7 @@ pub mod health;
 pub mod ipc;
 pub mod layout;
 pub mod platform;
+pub mod quality;
 pub mod runner;
 pub mod store;
 pub mod transport;

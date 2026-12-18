@@ -298,15 +298,26 @@ fn spawn_linux_sender(
 
         while !stop.load(Ordering::Relaxed) {
             let mut cmd = tokio::process::Command::new(&bin);
+            let target = crate::quality::compute_stream_target(
+                options.picture,
+                options.battery,
+                0.0,
+            );
             cmd.arg("run")
                 .arg("--dial")
                 .arg(&target_addr)
                 .arg("--events")
                 .arg("json")
-                .arg("--no-reconnect");
-            if options.battery {
-                cmd.arg("--max-fps").arg("30");
-            }
+                .arg("--no-reconnect")
+                .arg("--max-fps")
+                .arg(target.fps.to_string());
+            cmd.env(
+                "XM_PICTURE_MODE",
+                match options.picture {
+                    crate::ipc::PictureMode::Text => "text",
+                    crate::ipc::PictureMode::Motion => "motion",
+                },
+            );
             cmd.stdout(std::process::Stdio::piped());
             cmd.stderr(std::process::Stdio::null());
 
