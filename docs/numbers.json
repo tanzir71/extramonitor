@@ -1,0 +1,11 @@
+{
+  "measured": false,
+  "total": 45,
+  "stages": [
+    ["Compress it", 5],
+    ["Cross the Wi-Fi", 8],
+    ["Unpack it on the tablet", 11],
+    ["Light the pixels", 21]
+  ],
+  "cable": 40
+}

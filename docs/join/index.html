@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="..">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Join a computer - ExtraMonitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="join-page">
+  <main class="join-card">
+    <a class="brand" href="../">
+      <img src="../assets/mark.svg" alt="" width="24" height="24">
+      <span>ExtraMonitor</span>
+    </a>
+    <h1 class="heading-24" id="join-heading">Join this computer</h1>
+    <p class="body-16 muted" id="join-text">Open this in ExtraMonitor to finish.</p>
+    <div class="join-actions" id="join-actions"></div>
+  </main>
+
+  <script>
+  (() => {
+    const h = document.getElementById("join-heading");
+    const t = document.getElementById("join-text");
+    const a = document.getElementById("join-actions");
+    const rawHash = (location.hash || "").slice(1);
+    const parts = rawHash.split("~");
+    // Expected: v1~<f>~<s>~<p>~<a>~<n>
+    if (parts.length < 6 || parts[0] !== "v1" || !parts[1] || !parts[2] || !parts[4]) {
+      h.textContent = "This code is not complete";
+      t.textContent = "This code is not complete. Scan it again from the app on your computer.";
+      return;
+    }
+    const addrs = parts[4].split(",").map(s => s.trim()).filter(Boolean);
+    const firstAddr = addrs[0];
+    let pcName = "this computer";
+    try { pcName = decodeURIComponent(parts.slice(5).join("~")) || "this computer"; } catch {}
+    if (!firstAddr) {
+      h.textContent = "This code is not complete";
+      t.textContent = "This code is not complete. Scan it again from the app on your computer.";
+      return;
+    }
+
+    const ua = navigator.userAgent || "";
+    const plat = navigator.platform || "";
+    const isIpad = /iPad/.test(ua) || (/Mac/.test(plat) && navigator.maxTouchPoints > 1);
+    const browserOnly = isIpad || /iPhone|iPod/.test(ua) || /Mac/.test(plat) || /CrOS/.test(ua);
+    const browserUrl = `http://${firstAddr.includes(":") ? `[${firstAddr}]` : firstAddr}:9013/`;
+
+    h.textContent = `Join ${pcName}`;
+    if (browserOnly) {
+      t.textContent = "Nothing to install. Open the browser screen to finish.";
+      a.innerHTML = `<a class="btn btn-primary" href="${browserUrl}">Open in this browser</a>`;
+    } else {
+      t.textContent = "Open this in ExtraMonitor to finish.";
+      const appUrl = `extramonitor://join#${rawHash}`;
+      const apkUrl = "https://github.com/tanzir71/extramonitor/releases/latest";
+      a.innerHTML =
+        `<a class="btn btn-primary" href="${appUrl}">Open ExtraMonitor</a>` +
+        `<a class="btn btn-secondary" href="${apkUrl}">Get the app</a>` +
+        `<a class="btn btn-quiet" href="${browserUrl}">Use the browser instead</a>`;
+    }
+  })();
+  </script>
+</body>
+</html>
