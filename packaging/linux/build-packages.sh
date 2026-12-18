@@ -60,7 +60,7 @@ fi
 EOF
 chmod 755 "${DEB_STAGE}/DEBIAN/postinst"
 
-DEB_FILE="${OUT}/ExtraMonitor-${VERSION}-linux-amd64.deb"
+DEB_FILE="${OUT}/extramonitor_${VERSION}_amd64.deb"
 dpkg-deb --build --root-owner-group "${DEB_STAGE}" "${DEB_FILE}"
 rm -rf "${DEB_STAGE}"
 echo "==> Built ${DEB_FILE}"
@@ -106,7 +106,7 @@ install -Dm644 ${ROOT}/NOTICE.md %{buildroot}/usr/share/doc/extramonitor/NOTICE.
 /usr/share/doc/extramonitor/NOTICE.md
 EOF
   rpmbuild --define "_topdir ${RPM_TOP}" -bb "${RPM_TOP}/SPECS/extramonitor.spec"
-  cp "${RPM_TOP}"/RPMS/x86_64/extramonitor-*.rpm "${OUT}/ExtraMonitor-${VERSION}-linux-x86_64.rpm"
+  cp "${RPM_TOP}"/RPMS/x86_64/extramonitor-*.rpm "${OUT}/extramonitor-${VERSION}.x86_64.rpm"
   rm -rf "${RPM_TOP}"
-  echo "==> Built ${OUT}/ExtraMonitor-${VERSION}-linux-x86_64.rpm"
+  echo "==> Built ${OUT}/extramonitor-${VERSION}.x86_64.rpm"
 fi

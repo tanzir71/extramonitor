@@ -51,3 +51,25 @@ Automated Ubuntu 24.04 checks verified all 187 `od-sender` tests (including VA-A
 2. Film both screens together at **240 fps** and take **50 samples** over 5 GHz Wi-Fi and **50 samples** over USB cable.
 3. Verify the in-app delay reading agrees with the filmed median within **8 ms** and that `"Sharp text"` converges crisp small text within 300 ms while `"Save battery"` caps at 30 fps.
 4. Record the measured medians, p95, hardware, and date in `docs/numbers.json` (setting `"measured": true`) and `docs/measurements.md`.
+
+---
+
+## H11 — Release 1.0.0 Pre-Publish & User-Only Launch Steps (`09-RELEASE.md` & `10-SEARCH.md`)
+
+### Pre-Publish Verification
+1. **Back up the Android signing keystore in TWO safe places immediately:**
+   - Keystore file (outside repo): `C:\Users\tanzir\extramonitor-release.jks`
+   - Gradle properties: `C:\Users\tanzir\.gradle\gradle.properties`
+   - Certificate SHA-256: `2B:9A:7B:43:D5:F2:1C:0D:E2:B9:3E:BF:EA:6C:89:5B:A5:8B:B0:D5:84:1C:3F:70:AC:9A:36:4D:66:F6:C5:FE`
+   - If lost, existing Android installs cannot update in place without uninstalling first.
+2. **VirusTotal scan:** Upload `dist/extramonitor-1.0.0-windows-x64.zip` to VirusTotal before publishing. If any engine flags a false positive, report it and wait before releasing.
+3. **Clean Windows user account (< 5 minutes):** Unzip `dist/extramonitor-1.0.0-windows-x64.zip` on a clean Windows user account, click through SmartScreen ("More info" -> "Run anyway"), install Virtual Display Driver `25.7.23`, and join a tablet in under 5 minutes.
+4. **Clean Linux machines (Ubuntu 24.04 & Fedora):** Install `dist/extramonitor_1.0.0_amd64.deb` (and `.rpm`), confirm it works, then uninstall and verify udev rule, polkit file, and systemd user unit are cleanly removed.
+5. **Publish `v1.0.0`:** Once checks 1–4 pass, run `.\packaging\publish-release.ps1` to create GitHub Release `v1.0.0`, populate `docs/release.json`, remove `noindex` from the 6 guide pages, update `docs/sitemap.xml` to all 8 pages, and push `main`.
+6. **Scoop & AUR:** Test whether installing via `packaging/scoop/extramonitor.json` avoids SmartScreen before mentioning it anywhere. Publish `packaging/aur/PKGBUILD` to AUR (`extramonitor-bin`) using your AUR account and update the Linux guide once live.
+
+### User-Only Search & Discovery Steps (`10-SEARCH.md`)
+1. Add `https://tanzir71.github.io/extramonitor/` in **Google Search Console** and **Bing Webmaster Tools**, add their verification meta tag to `docs/index.html`, and submit `sitemap.xml`.
+2. Add a link to `https://tanzir71.github.io/extramonitor/` from **tanziro.com**.
+3. After `v1.0.0` is live, list ExtraMonitor on **AlternativeTo** as an open source alternative to spacedesk, Duet Display, and Deskreen.
+4. *(Optional)* If you register a custom domain (e.g., `extramonitor.app`): update `site` in `product.json`, add `docs/CNAME`, and rebuild/push.

@@ -1,0 +1,19 @@
+# Maintainer: Tanzir <tanzir71@users.noreply.github.com>
+pkgname=extramonitor-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Use a tablet, phone, Mac or old laptop as a second monitor for Windows and Linux"
+arch=('x86_64')
+url="https://tanzir71.github.io/extramonitor/"
+license=('GPL-3.0-only')
+depends=('pipewire' 'libva' 'libdrm')
+optdepends=('intel-media-driver: VA-API H.264 hardware encoding on Intel GPUs'
+            'mesa: VA-API H.264 hardware encoding on AMD GPUs')
+provides=('extramonitor')
+conflicts=('extramonitor')
+source=("https://github.com/tanzir71/extramonitor/releases/download/v${pkgver}/extramonitor_${pkgver}_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+  bsdtar -xf "${srcdir}/data.tar."* -C "${pkgdir}/"
+}
