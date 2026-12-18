@@ -15,6 +15,7 @@
 mod convert;
 mod ffmpeg;
 mod openh264;
+pub mod probe;
 mod stage;
 mod v4l2;
 
@@ -32,8 +33,10 @@ use crate::backend::{Frame, FrameBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Backend {
-    /// First that opens: v4l2m2m, x264, openh264.
+    /// First that opens: vaapi, nvenc, v4l2m2m, x264, openh264.
     Auto,
+    Vaapi,
+    Nvenc,
     V4l2m2m,
     X264,
     Openh264,
@@ -50,6 +53,8 @@ impl Backend {
     fn label(self) -> &'static str {
         match self {
             Backend::Auto => "auto",
+            Backend::Vaapi => "VA-API (hardware)",
+            Backend::Nvenc => "NVENC (hardware)",
             Backend::V4l2m2m => "V4L2 M2M (hardware)",
             Backend::X264 => "x264",
             Backend::Openh264 => "OpenH264",
@@ -92,7 +97,15 @@ impl Encoder {
     pub fn new(width: u32, height: u32, s: EncoderSettings) -> Result<Self> {
         let (width, height) = (width & !1, height & !1);
         let order: &[Backend] = match s.backend {
-            Backend::Auto => &[Backend::V4l2m2m, Backend::X264, Backend::Openh264],
+            Backend::Auto => &[
+                Backend::Vaapi,
+                Backend::Nvenc,
+                Backend::V4l2m2m,
+                Backend::X264,
+                Backend::Openh264,
+            ],
+            Backend::Vaapi => &[Backend::Vaapi],
+            Backend::Nvenc => &[Backend::Nvenc],
             Backend::V4l2m2m => &[Backend::V4l2m2m],
             Backend::X264 => &[Backend::X264],
             Backend::Openh264 => &[Backend::Openh264],
@@ -100,6 +113,14 @@ impl Encoder {
         let mut errors = Vec::new();
         for &b in order {
             let imp = match b {
+                Backend::Vaapi => {
+                    ffmpeg::FfmpegEncoder::new(ffmpeg::Kind::Vaapi, width, height, s)
+                        .map(Imp::Ffmpeg)
+                }
+                Backend::Nvenc => {
+                    ffmpeg::FfmpegEncoder::new(ffmpeg::Kind::Nvenc, width, height, s)
+                        .map(Imp::Ffmpeg)
+                }
                 Backend::V4l2m2m if !v4l2m2m_present() => {
                     debug!("encoder {}: no V4L2 H.264 encoder device", b.label());
                     if s.backend == Backend::Auto {
@@ -192,6 +213,21 @@ impl Encoder {
             (FrameBuf::Yuv(y), Imp::Ffmpeg(e)) => e.encode_yuv(y, force_idr, frame.captured_at),
             (FrameBuf::Yuv(_), _) => bail!("{} takes RGB frames only", self.label()),
             (FrameBuf::Dmabuf { .. }, _) => bail!("{} cannot encode dmabuf frames", self.label()),
+        }
+    }
+
+    /// Encode a raw CPU pixel buffer directly (used by the 10-frame startup probe).
+    pub fn encode_raw(
+        &mut self,
+        pixels: &[u8],
+        stride: u32,
+        format: crate::backend::PixelFormat,
+        force_idr: bool,
+        captured_at: Instant,
+    ) -> Result<Vec<Encoded>> {
+        match &mut self.imp {
+            Imp::Ffmpeg(e) => e.encode(pixels, stride, format, force_idr, captured_at),
+            Imp::OpenH264(e) => e.encode(pixels, stride, format, force_idr, captured_at),
         }
     }
 }

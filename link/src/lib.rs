@@ -6,3 +6,4 @@ pub mod identity;
 pub mod pairing;
 pub mod pointer;
 pub mod tls;
+pub mod usb_aoa;

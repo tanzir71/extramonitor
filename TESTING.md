@@ -26,3 +26,11 @@ Automated Playwright E2E verified installed Chrome (including silent reconnect a
 1. **Safari on macOS** and **Safari on iPadOS** (also verify `"Full screen"` button hides on iPhone where `document.fullscreenEnabled` is false).
 2. **Chrome on a Chromebook or old laptop**: verify crisp text, pointer overlay, touch/pen pressure, scrolling, full screen, and check whether the device falls asleep while streaming (if so, enable the sleep-hint line for that device kind).
 3. **5-minute soak test** on LAN Wi-Fi + film delay at 240 fps as in Milestone 10.
+
+---
+
+## H8 — Linux on Real Wayland Desktops (`04-ENGINE.md` / `08-MILESTONES.md`)
+Automated Ubuntu 24.04 checks verified all 187 `od-sender` tests (including VA-API/NVENC paths and the 10-frame Annex-B encoder probe), `extramonitor-link` with `nusb`, and all 14 `extramonitord` tests. Verify on real Intel/AMD/NVIDIA Linux desktops (not headless):
+1. Run `od-sender doctor` on Intel or AMD hardware and confirm `VA-API (hardware)` passes the 10-frame probe (or `NVENC (hardware)` on NVIDIA).
+2. Install `ExtraMonitor-1.0.0-linux-amd64.deb` (Ubuntu/Debian) or `.rpm` (Fedora) and confirm udev rule (`60-extramonitor.rules`), polkit policy, systemd user unit (`extramonitord.service`), and desktop entry install cleanly — and leave nothing behind on removal.
+3. On real **GNOME 48+** and **Plasma 6.8+** sessions: verify virtual screen size (including GNOME 48 resize check), placement on the desk map, touch/pen input, sleep & wake, and Android USB cable plug-in/out (AOA via `nusb` without developer mode).

@@ -51,9 +51,14 @@ fetch https://github.com/FFmpeg/FFmpeg.git "${FFMPEG_COMMIT}" "${work}/ffmpeg" "
 
 encoders=libx264,h264_v4l2m2m
 extra=()
-if [ "${FFMPEG_VAAPI:-0}" = 1 ]; then
+# ExtraMonitor enables VA-API (with libdrm) and NVENC (headers-only runtime load) by default (`04-ENGINE.md`).
+if [ "${FFMPEG_VAAPI:-1}" = 1 ]; then
   encoders="${encoders},h264_vaapi"
   extra+=(--enable-vaapi --enable-libdrm)
+fi
+if [ "${FFMPEG_NVENC:-1}" = 1 ]; then
+  encoders="${encoders},h264_nvenc"
+  extra+=(--enable-nvenc)
 fi
 
 (

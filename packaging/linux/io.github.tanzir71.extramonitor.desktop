@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ExtraMonitor
+Comment=Use a tablet, phone, iPad, Mac or old laptop as a second monitor
+Exec=/usr/bin/extramonitor
+Icon=io.github.tanzir71.extramonitor
+Terminal=false
+Categories=Utility;System;
+Keywords=second monitor;extra display;tablet;screen;
+StartupWMClass=extramonitor

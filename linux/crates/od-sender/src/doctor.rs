@@ -146,6 +146,8 @@ pub fn doctor(req: &Request, config_path: Option<&Path>) -> bool {
 
     println!("\nencoders:");
     for b in [
+        encoder::Backend::Vaapi,
+        encoder::Backend::Nvenc,
         encoder::Backend::V4l2m2m,
         encoder::Backend::X264,
         encoder::Backend::Openh264,
@@ -166,6 +168,8 @@ pub fn doctor(req: &Request, config_path: Option<&Path>) -> bool {
             Err(e) => println!("  {b:?}: unavailable ({e:#})"),
         }
     }
+    let (probed, hw) = encoder::probe::probe_and_cache();
+    println!("  10-frame probe selected: {probed:?} (hardware={hw})");
     println!("  (x264 and OpenH264 encode on the CPU; VA-API is not supported yet)");
 
     println!("\nUSB cable to an iPhone or iPad (usbmuxd):");
