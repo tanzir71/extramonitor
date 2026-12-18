@@ -1,4 +1,4 @@
-﻿{
+{
   "version": "1.0.0",
   "description": "Use a tablet, phone, Mac or old laptop as a second monitor for Windows and Linux.",
   "homepage": "https://tanzir71.github.io/extramonitor/",
@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0-windows-x64.zip",
-      "hash": "139b2cb9b97b698c06ffb40cb9a878d4b688bd332a80ea1df0446c93f77e4fd4"
+      "hash": "d80d6dbf272cd9dfd24e8a75ee1b3ec733514b0fa275d9258d6c87decd9ec357"
     }
   },
   "bin": [

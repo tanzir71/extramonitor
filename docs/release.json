@@ -11,9 +11,9 @@
     "checksums": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/SHA256SUMS.txt"
   },
   "sha256": {
-    "extramonitor-1.0.0-windows-x64.zip": "139b2cb9b97b698c06ffb40cb9a878d4b688bd332a80ea1df0446c93f77e4fd4",
-    "extramonitor_1.0.0_amd64.deb": "924b3de783fe1cbc5b95eaa2a6bc19678edd948659260bf6abf1fcf0173147aa",
-    "extramonitor-1.0.0.x86_64.rpm": "53afc9cc56184aee759760f76fa53335ab9a4571b12e96d815e589180e362eef",
-    "extramonitor-1.0.0.apk": "903bb989f9fda692f7e3965b7ec49c043616a098e3523ad0839f1ee6f0d967b2"
+    "extramonitor_1.0.0_amd64.deb": "ed689c2cd29350a6c4ce2bbd88755b0683374667ac5283cd5d3d2454158d5190",
+    "extramonitor-1.0.0.apk": "8aea9f8fb2dcf8811d7754de3f5800932cfb010f58b05c51a0d2cb5272a65900",
+    "extramonitor-1.0.0.x86_64.rpm": "487c484d4c26c0f797cb0ee413a57940210952ce658f85bf1ce715958b9c869b",
+    "extramonitor-1.0.0-windows-x64.zip": "d80d6dbf272cd9dfd24e8a75ee1b3ec733514b0fa275d9258d6c87decd9ec357"
   }
 }
