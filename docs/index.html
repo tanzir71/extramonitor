@@ -24,6 +24,7 @@
     "name": "ExtraMonitor",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows 10, Windows 11, Linux, Android 8",
+    "softwareVersion": "1.0.0",
     "url": "https://tanzir71.github.io/extramonitor/",
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "author": {
@@ -184,9 +185,11 @@
             <div class="hero-copy">
               <p class="body-16">ExtraMonitor turns an Android tablet, an iPad, a Mac or any old laptop into an extra screen for your Windows or Linux PC. Free, open source, no account.</p>
               <div class="hero-actions" id="hero-actions">
-                <a class="btn btn-primary" href="https://github.com/tanzir71/extramonitor">Follow on GitHub</a>
+                <a class="btn btn-primary" href="https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0-windows-x64.zip">Download for Windows</a>
+                <a class="btn btn-secondary" href="#download">Linux</a>
+                <a class="btn btn-secondary" href="https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.apk">Android</a>
               </div>
-              <p class="hero-dev-note" id="hero-dev-note">In development. No downloads yet.</p>
+              <p class="hero-dev-note" id="hero-dev-note" hidden>In development. No downloads yet.</p>
               <div class="hero-phone-chat" aria-hidden="true">
                 <div class="hero-phone-chat-bar">Mira Aldous</div>
                 <div class="hero-phone-chat-body">
@@ -593,34 +596,34 @@
     <section class="sec sec-surface" id="download">
       <div class="column">
         <h2 class="heading-28">Download</h2>
-        <p class="ui-13 muted-3" id="dl-version" style="margin-top:6px">In development. No downloads yet.</p>
+        <p class="ui-13 muted-3" id="dl-version" style="margin-top:6px">Version 1.0.0</p>
 
         <div class="grid-3 dl-grid">
           <div class="dl-col">
             <h3 class="heading-20">Windows</h3>
             <p class="dl-sub">10 and 11, 64-bit</p>
-            <div class="dl-btns" id="dl-win-btns"></div>
+            <div class="dl-btns" id="dl-win-btns"><a class="btn btn-primary btn-sm" href="https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0-windows-x64.zip">Portable zip</a></div>
             <p class="dl-note">Unzip it and open ExtraMonitor. It offers the display driver when you first need it.</p>
           </div>
 
           <div class="dl-col">
             <h3 class="heading-20">Linux</h3>
             <p class="dl-sub">GNOME 48, Plasma 6.8, Hyprland, Sway</p>
-            <div class="dl-btns" id="dl-lin-btns"></div>
+            <div class="dl-btns" id="dl-lin-btns"><a class="btn btn-primary btn-sm" href="https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor_1.0.0_amd64.deb">deb</a><a class="btn btn-secondary btn-sm" href="https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.x86_64.rpm">rpm</a></div>
             <p class="dl-note">The package adds the rule that lets the tablet's pen and touch work.</p>
           </div>
 
           <div class="dl-col">
             <h3 class="heading-20">Android</h3>
             <p class="dl-sub">8 and later</p>
-            <div class="dl-btns" id="dl-and-btns"></div>
+            <div class="dl-btns" id="dl-and-btns"><a class="btn btn-primary btn-sm" href="https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.apk">APK</a><a class="btn btn-secondary btn-sm" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tanzir71/extramonitor">Obtainium</a></div>
             <p class="dl-note">Obtainium keeps it up to date from the same releases.</p>
           </div>
         </div>
 
-        <p class="ui-13 muted-3" id="dl-dev-note" style="margin-top:24px">In development. No downloads yet. <a href="https://github.com/tanzir71/extramonitor" style="text-decoration:underline">Follow on GitHub</a>.</p>
+        <p class="ui-13 muted-3" id="dl-dev-note" style="margin-top:24px" hidden>In development. No downloads yet. <a href="https://github.com/tanzir71/extramonitor" style="text-decoration:underline">Follow on GitHub</a>.</p>
 
-        <div class="warn-box" id="warn-box" hidden>
+        <div class="warn-box" id="warn-box">
           <h3 class="ui-15">Why your computer warns you</h3>
           <p>ExtraMonitor is not signed with a paid certificate, so Windows says it does not know the publisher. Choose More info, then Run anyway. If Smart App Control is on, Windows will block it outright.</p>
           <p>Android asks you to allow installs from your browser. Every file has a checksum on GitHub, so you can tell your copy is the one we built.</p>

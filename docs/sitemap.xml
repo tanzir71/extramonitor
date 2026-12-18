@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://tanzir71.github.io/extramonitor/</loc>
-  </url>
-  <url>
-    <loc>https://tanzir71.github.io/extramonitor/spacedesk-alternative/</loc>
-  </url>
+  <url><loc>https://tanzir71.github.io/extramonitor/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/android-tablet-second-monitor-windows/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/android-tablet-second-monitor-linux/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/phone-as-second-monitor/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/mac-as-second-monitor-for-pc/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/ipad-second-monitor-windows-no-app/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/laptop-as-second-monitor/</loc></url>
+  <url><loc>https://tanzir71.github.io/extramonitor/spacedesk-alternative/</loc></url>
 </urlset>

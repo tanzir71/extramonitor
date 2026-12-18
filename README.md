@@ -12,14 +12,12 @@ ExtraMonitor is free and open source (`GPL-3.0-only`), with no account, no cloud
 
 | Platform | Package | Notes |
 |---|---|---|
-| **Windows 10 / 11 (x64)** | `extramonitor-1.0.0-windows-x64.zip` | Includes `extramonitor.exe`, `extramonitord.exe`, `extramonitor-screen.exe`, and signed Virtual Display Driver `25.7.23` |
-| **Windows (ARM64)** | `extramonitor-1.0.0-windows-arm64.zip` | Copy and extra screen only (no virtual display driver) |
-| **Linux (Ubuntu / Debian)** | `extramonitor_1.0.0_amd64.deb` | Built on Ubuntu 24.04 (`glibc 2.39`); installs udev rule, polkit policy, and systemd user unit |
-| **Linux (Fedora / RHEL)** | `extramonitor-1.0.0.x86_64.rpm` | Installs udev rule, polkit policy, and systemd user unit |
-| **Android 8+ (API 26–36)** | `extramonitor-1.0.0.apk` | Direct APK from [GitHub Releases](https://github.com/tanzir71/extramonitor/releases) — or track updates in [Obtainium](https://obtainium.imranr.dev/) using `https://github.com/tanzir71/extramonitor` with APK filter `^extramonitor-[0-9.]+\.apk$` |
+| **Windows 10 / 11 (x64)** | [extramonitor-1.0.0-windows-x64.zip](https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0-windows-x64.zip) | Includes `extramonitor.exe`, `extramonitord.exe`, `extramonitor-screen.exe`, and signed Virtual Display Driver `25.7.23` |
+| **Linux (Ubuntu / Debian)** | [extramonitor_1.0.0_amd64.deb](https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor_1.0.0_amd64.deb) | Built on Ubuntu 24.04 (`glibc 2.39`); installs udev rule, polkit policy, and systemd user unit |
+| **Linux (Fedora / RHEL)** | [extramonitor-1.0.0.x86_64.rpm](https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.x86_64.rpm) | Installs udev rule, polkit policy, and systemd user unit |
+| **Android 8+ (API 26–36)** | [extramonitor-1.0.0.apk](https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.apk) | Direct APK — or track updates in [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tanzir71/extramonitor) with filter `^extramonitor-[0-9.]+\.apk$` |
+| **Checksums** | [SHA256SUMS.txt](https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/SHA256SUMS.txt) | SHA-256 hashes for all release files |
 | **Mac, iPad, iPhone, Chromebook, any laptop** | **Nothing to install** | Press **Add a screen** on the PC and open the shown address in Safari, Chrome, Edge, or Firefox |
-
-> Packages are published on [GitHub Releases](https://github.com/tanzir71/extramonitor/releases) once hardware checks in [`TESTING.md`](TESTING.md) complete.
 
 ---
 

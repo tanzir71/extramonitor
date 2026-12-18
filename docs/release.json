@@ -1,12 +1,19 @@
 {
-  "version": null,
+  "version": "1.0.0",
+  "date": "2026-12-19",
   "files": {
-    "windows": null,
-    "deb": null,
-    "rpm": null,
+    "windows": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0-windows-x64.zip",
+    "deb": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor_1.0.0_amd64.deb",
+    "rpm": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.x86_64.rpm",
     "aur": null,
-    "apk": null,
-    "obtainium": null
+    "apk": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/extramonitor-1.0.0.apk",
+    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tanzir71/extramonitor",
+    "checksums": "https://github.com/tanzir71/extramonitor/releases/download/v1.0.0/SHA256SUMS.txt"
   },
-  "sha256": {}
+  "sha256": {
+    "extramonitor-1.0.0-windows-x64.zip": "139b2cb9b97b698c06ffb40cb9a878d4b688bd332a80ea1df0446c93f77e4fd4",
+    "extramonitor_1.0.0_amd64.deb": "924b3de783fe1cbc5b95eaa2a6bc19678edd948659260bf6abf1fcf0173147aa",
+    "extramonitor-1.0.0.x86_64.rpm": "53afc9cc56184aee759760f76fa53335ab9a4571b12e96d815e589180e362eef",
+    "extramonitor-1.0.0.apk": "903bb989f9fda692f7e3965b7ec49c043616a098e3523ad0839f1ee6f0d967b2"
+  }
 }
