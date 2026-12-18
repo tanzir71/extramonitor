@@ -1,0 +1,14 @@
+{
+  "name": "ExtraMonitor",
+  "repo": "tanzir71/extramonitor",
+  "site": "https://tanzir71.github.io/extramonitor",
+  "package": "io.github.tanzir71.extramonitor",
+  "ports": {
+    "session": 9010,
+    "pointer": 9011,
+    "pairing": 9012,
+    "browserHttp": 9013,
+    "browserWebrtc": 9014,
+    "plainOpenDisplay": 9000
+  }
+}

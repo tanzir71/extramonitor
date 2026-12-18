@@ -1,0 +1,26 @@
+# Handover working notes (never commit)
+handover/research/
+Claude outputs/
+
+# Rust
+**/target/
+*.rs.bk
+
+# Node / Tauri
+**/node_modules/
+desktop/dist/
+desktop/src-tauri/gen/
+
+# Android
+Android/.gradle/
+Android/local.properties
+Android/**/build/
+Android/.idea/
+*.jks
+*.keystore
+
+# Release / build scratch
+dist/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+<canvas id=c width=1280 height=800></canvas><script>
+const x=c.getContext('2d');let n=0;
+setInterval(()=>{x.fillStyle='#dde5e8';x.fillRect(0,0,1280,800);x.fillStyle='#111';x.font='20px sans-serif';for(let i=0;i<20;i++)x.fillText('The river at low water '+(n+i),20,120+i*30);n++;
+ const t=Math.floor(performance.timeOrigin+performance.now())%65536;for(let b=0;b<16;b++){x.fillStyle=(t>>b)&1?'#fff':'#000';x.fillRect(b*40,0,40,40)}},16);
+(async()=>{const p=new RTCPeerConnection();window.p=p;window.got=[];const d=p.createDataChannel('input',{ordered:false,maxRetransmits:0});d.onmessage=e=>got.push(e.data);
+ const st=c.captureStream(60);const tr=p.addTransceiver(st.getVideoTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:2e7,maxFramerate:60}]});
+ await p.setLocalDescription(await p.createOffer());await new Promise(r=>setTimeout(r,800));
+ await fetch('/m/offer',{method:'POST',body:JSON.stringify(p.localDescription)});
+ for(;;){const a=await(await fetch('/m/answer')).json();if(a){a.sdp=a.sdp.split('\r\n').filter(l=>!l.startsWith('a=candidate')).join('\r\n');await p.setRemoteDescription(a);break}await new Promise(r=>setTimeout(r,100))}
+})()</script>
