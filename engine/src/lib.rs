@@ -7,6 +7,7 @@ pub mod platform;
 pub mod runner;
 pub mod store;
 pub mod transport;
+pub mod usb_windows;
 pub mod window_restore;
 
 use std::collections::HashSet;

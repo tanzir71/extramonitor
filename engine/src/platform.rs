@@ -514,7 +514,10 @@ pub fn run_elevated_task(task: &str) -> Result<()> {
             #[cfg(not(windows))]
             Ok(())
         }
-        "usb-metric" => Ok(()),
+        "usb-metric" => {
+            crate::usb_windows::elevate_usb_tether_metrics()?;
+            Ok(())
+        }
         other => anyhow::bail!("unknown elevated task: {other}"),
     }
 }

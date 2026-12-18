@@ -128,6 +128,14 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
             if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) takeAccessory()
         }
     }
+    private val usbPowerConnected = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // Milestone 9: when USB cable is plugged in while connected over Wi-Fi, offer USB tethering card
+            if (connected && transport == "WiFi") {
+                xmOverlays.showCableCard(xmPrefs.lastComputerName)
+            }
+        }
+    }
     private lateinit var wifiLock: android.net.wifi.WifiManager.WifiLock
 
     // Read by network threads to build `hello`.
@@ -190,6 +198,8 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
             IntentFilter(UsbManager.ACTION_USB_ACCESSORY_DETACHED), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, accessoryPermission,
             IntentFilter(ACTION_USB_PERMISSION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, usbPowerConnected,
+            IntentFilter(Intent.ACTION_POWER_CONNECTED), ContextCompat.RECEIVER_NOT_EXPORTED)
         updatePanel()
         main.post(statsTick)
         handleJoinIntent(intent)
@@ -355,6 +365,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
         super.onDestroy()
         unregisterReceiver(accessoryDetached)
         unregisterReceiver(accessoryPermission)
+        unregisterReceiver(usbPowerConnected)
         if (wifiLock.isHeld) wifiLock.release()
         // Before the queue is emptied: a frame the decoder still delivers
         // must not post to it again and keep this activity alive.

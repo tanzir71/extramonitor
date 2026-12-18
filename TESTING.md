@@ -34,3 +34,12 @@ Automated Ubuntu 24.04 checks verified all 187 `od-sender` tests (including VA-A
 1. Run `od-sender doctor` on Intel or AMD hardware and confirm `VA-API (hardware)` passes the 10-frame probe (or `NVENC (hardware)` on NVIDIA).
 2. Install `ExtraMonitor-1.0.0-linux-amd64.deb` (Ubuntu/Debian) or `.rpm` (Fedora) and confirm udev rule (`60-extramonitor.rules`), polkit policy, systemd user unit (`extramonitord.service`), and desktop entry install cleanly — and leave nothing behind on removal.
 3. On real **GNOME 48+** and **Plasma 6.8+** sessions: verify virtual screen size (including GNOME 48 resize check), placement on the desk map, touch/pen input, sleep & wake, and Android USB cable plug-in/out (AOA via `nusb` without developer mode).
+
+---
+
+## H9 — Cable on Windows (`04-ENGINE.md` / `08-MILESTONES.md`)
+1. Connect a real Android tablet to a Windows PC over Wi-Fi, then plug in a USB cable.
+2. Confirm the tablet displays the `"A cable is plugged in"` card (`"Open USB tethering"` / `"Stay on Wi-Fi"`).
+3. Tap `"Open USB tethering"`, toggle USB tethering on, and confirm ExtraMonitor detects the RNDIS/NCM interface, upgrades the link to Cable, and preserves the PC's internet connectivity via `--elevated usb-metric` (`"Keep using this computer's own internet?"`).
+4. Verify `"Stay on Wi-Fi"` suppresses the card for that computer on subsequent cable plug-ins.
+5. Verify adb fallback works if `adb` is already installed on PATH, without ever installing `adb`.
