@@ -537,9 +537,32 @@ function renderPanel(st: State): string {
 
   const scr = st.screens.find(s => s.id === selectedId) || st.screens[0];
   if (!scr) {
+    if (st.nearby.length > 0) {
+      const rows = st.nearby.map(n => `
+        <div class="set-row" style="padding:8px 0;border-bottom:1px solid var(--line)">
+          <div class="set-row-left">
+            ${iconSvg(kindIcon(n.kind))}
+            <div>
+              <div class="ui-13-strong">${escHtml(n.name)}</div>
+              <div class="ui-12" style="color:var(--ink-3)">${escHtml(n.os ? `${n.os}, on this Wi-Fi` : "On this Wi-Fi")}</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" data-act="connect-id" data-id="${escHtml(n.id)}">Connect</button>
+        </div>`).join("");
+      return `<aside class="panel">
+        <div class="panel-head">
+          <h2>Available on this Wi-Fi</h2>
+          <p class="panel-body-p" style="margin-top:6px">Pick a device to add it as an extra screen.</p>
+        </div>
+        <div>${rows}</div>
+        <div class="panel-bottom">
+          <button class="btn btn-secondary btn-full" data-act="add-screen">Add another screen</button>
+        </div>
+      </aside>`;
+    }
     return `<aside class="panel">
       <div class="panel-head"><h2>No extra screens yet</h2></div>
-      <p class="panel-body-p">Press Add a screen to connect a tablet, phone, Mac, iPad or old laptop.</p>
+      <p class="panel-body-p">Open ExtraMonitor on another device on this Wi-Fi, or press Add a screen.</p>
       <div class="panel-bottom">
         <button class="btn btn-primary btn-full" data-act="add-screen">Add a screen</button>
       </div>

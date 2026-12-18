@@ -152,6 +152,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
     // Main-thread state.
     private var connected = false
     private var hasPicture = false
+    private var discoveredComputers: List<PairedComputer> = emptyList()
     private var streamFps = 0 // from `streamConfig`; 0 until the sender announces a stream
     private var loggedRate = 0f // the vote the connection log has for this stream; 0 = none yet
     private var rateFailureLogged = false // per surface
@@ -287,6 +288,12 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
         super.onStart()
         server.start()
         advertiser.register(DeviceIdentity.serviceName(this), installId)
+        advertiser.startBrowsing { found ->
+            discoveredComputers = found
+            if (!connected && !streamShown) {
+                xmOverlays.showHome(discoveredComputers)
+            }
+        }
         refreshIdle()
         // Launched by the attach intent, or attached while we were away.
         takeAccessory()
@@ -336,7 +343,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
                     addresses = addrs,
                 )
             )
-            xmOverlays.showHome()
+            xmOverlays.showHome(discoveredComputers)
         }
     }
 
@@ -521,16 +528,16 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
                     main.removeCallbacks(darkAfterLostTask)
                     server.stop("closing")
                     server.start()
-                    xmOverlays.showHome()
+                    xmOverlays.showHome(discoveredComputers)
                 }
                 override fun onCancelPairing() {
-                    xmOverlays.showHome()
+                    xmOverlays.showHome(discoveredComputers)
                 }
                 override fun onSettingsChanged() {
                     refreshIdle()
                 }
                 override fun onRequestNearbyPermission() {
-                    xmOverlays.showHome()
+                    xmOverlays.showHome(discoveredComputers)
                 }
                 override fun onDismissCableCard(computerId: String) {}
             }
@@ -571,7 +578,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
             main.removeCallbacks(darkAfterLostTask)
             if (!controlsVisible) xmOverlays.hideAll()
         } else if (!connected && !everHadPicture) {
-            xmOverlays.showHome()
+            xmOverlays.showHome(discoveredComputers)
         }
         statsText.visibility = if (streaming && (prefs.showAnalytics || xmPrefs.showDelay)) View.VISIBLE else View.GONE
         blank.visibility = if (connected && senderAsleep && xmPrefs.darkOnSleep) View.VISIBLE else View.GONE

@@ -1,5 +1,6 @@
 //! `extramonitord` library core: state, IPC contract, problem recovery, window restore, and runners.
 
+pub mod discovery;
 pub mod health;
 pub mod ipc;
 pub mod layout;
@@ -36,6 +37,9 @@ pub fn build_initial_state(persisted: &store::Persisted) -> State {
     let mut state = State::new(computer, setup, encoder);
     state.role = persisted.role;
     state.settings = persisted.settings.clone();
+    if let Some(os_autostart) = platform::is_open_at_sign_in_enabled() {
+        state.settings.open_at_sign_in = os_autostart;
+    }
     state.screens = persisted.devices.iter().map(StoredDevice::to_screen).collect();
     let health = HealthTracker::new();
     state.problem = health.compute_problem(&state, &HashSet::new(), None);
@@ -48,6 +52,7 @@ pub struct EngineRuntime {
     pub active_qr: Mutex<Option<extramonitor_link::pairing::QrOffer>>,
     pub web_server: Mutex<Option<Arc<extramonitor_web::WebServer>>>,
     pub pending_web_ticket: Mutex<Option<String>>,
+    pub discovery: Mutex<Option<Arc<discovery::DiscoveryHandle>>>,
     pub state: Arc<RwLock<State>>,
     pub persisted: Mutex<store::Persisted>,
     pub sessions: Mutex<SessionManager>,
@@ -83,6 +88,7 @@ impl EngineRuntime {
             active_qr: Mutex::new(None),
             web_server: Mutex::new(None),
             pending_web_ticket: Mutex::new(None),
+            discovery: Mutex::new(None),
             state: Arc::new(RwLock::new(initial)),
             persisted: Mutex::new(persisted),
             sessions: Mutex::new(SessionManager::new()),
@@ -95,6 +101,24 @@ impl EngineRuntime {
             notify,
             shutdown,
         })
+    }
+
+    pub async fn start_discovery(&self) {
+        let (name, role) = {
+            let st = self.state.read().await;
+            (st.computer.name.clone(), st.role)
+        };
+        let self_print = self.identity.print_b64();
+        let self_id = self_print.clone();
+        let h = discovery::DiscoveryHandle::start(
+            self_id,
+            self_print,
+            name,
+            role,
+            self.state.clone(),
+            self.notify.clone(),
+        );
+        *self.discovery.lock().await = Some(h);
     }
 
     pub fn log_line(&self, msg: String) {
@@ -392,10 +416,11 @@ impl EngineRuntime {
                     p.role = role;
                     let _ = store::save(&p);
                 }
-                {
+                let pc_name = {
                     let mut st = self.state.write().await;
                     st.role = role;
                     let allow = st.settings.allow_open_display;
+                    let name = st.computer.name.clone();
                     drop(st);
                     let mut sm = self.sessions.lock().await;
                     if role == Role::Extra {
@@ -404,6 +429,11 @@ impl EngineRuntime {
                     } else {
                         sm.stop_extra_receiver();
                     }
+                    name
+                };
+                if let Some(d) = self.discovery.lock().await.as_ref() {
+                    d.advertise(&pc_name, role).await;
+                    d.refresh_nearby_view(&self.state).await;
                 }
                 self.recompute_problem().await;
                 let _ = self.notify.send(());
@@ -498,7 +528,73 @@ impl EngineRuntime {
                     let _ = self.notify.send(());
                     Reply::ok(n, None)
                 } else {
-                    Reply::err(n, "screen address unknown")
+                    // Check auto-discovered Wi-Fi peers so users never have to type an IP address
+                    let peer_opt = if let Some(d) = self.discovery.lock().await.as_ref() {
+                        d.lookup(&id).await
+                    } else {
+                        None
+                    };
+                    if let Some(peer) = peer_opt {
+                        let options = ScreenOptions::default();
+                        let main_right = {
+                            let st = self.state.read().await;
+                            st.computer
+                                .displays
+                                .first()
+                                .map(|d| d.at.x + d.mm.w as f64)
+                                .unwrap_or(508.0)
+                        };
+                        let dev = StoredDevice {
+                            id: peer.id.clone(),
+                            name: peer.name.clone(),
+                            kind: peer.kind,
+                            print: peer.print.clone(),
+                            addresses: vec![peer.address.clone()],
+                            px: Wh { w: 1920, h: 1200 },
+                            mm: Wh { w: 237, h: 148 },
+                            at: Xy {
+                                x: main_right,
+                                y: 60.0,
+                            },
+                            last_seen: now_ms(),
+                            options: options.clone(),
+                        };
+                        {
+                            let mut p = self.persisted.lock().await;
+                            p.devices.retain(|d| d.id != dev.id);
+                            p.devices.push(dev.clone());
+                            let _ = store::save(&p);
+                        }
+                        {
+                            let mut st = self.state.write().await;
+                            let mut s = dev.to_screen();
+                            s.state = ScreenState::Connecting;
+                            s.away_since = None;
+                            st.screens.retain(|x| x.id != s.id);
+                            st.screens.push(s);
+                        }
+                        if platform::active_real_display_count() == 0 {
+                            self.clamshell_joined.store(true, Ordering::Relaxed);
+                        }
+                        self.sessions.lock().await.start_screen(
+                            peer.id.clone(),
+                            peer.address.clone(),
+                            options,
+                            self.state.clone(),
+                            self.notify.clone(),
+                        );
+                        if let Some(d) = self.discovery.lock().await.as_ref() {
+                            d.refresh_nearby_view(&self.state).await;
+                        }
+                        self.log_line(format!(
+                            "connected to discovered Wi-Fi device {} ({})",
+                            peer.name, peer.address
+                        ));
+                        let _ = self.notify.send(());
+                        Reply::ok(n, Some(peer.id))
+                    } else {
+                        Reply::err(n, "screen address unknown")
+                    }
                 }
             }
             RequestAction::ConnectAddress { address } => {
@@ -697,6 +793,11 @@ impl EngineRuntime {
                 Reply::ok(n, None)
             }
             RequestAction::SetSettings { settings } => {
+                if let Some(v) = settings.open_at_sign_in {
+                    if let Err(e) = platform::set_open_at_sign_in(v) {
+                        return Reply::err(n, format!("could not update open at sign-in: {e:#}"));
+                    }
+                }
                 {
                     let mut st = self.state.write().await;
                     if let Some(v) = settings.open_at_sign_in {
@@ -723,11 +824,18 @@ impl EngineRuntime {
                 if clean.is_empty() {
                     return Reply::err(n, "name cannot be empty");
                 }
-                self.state.write().await.computer.name = clean.clone();
+                let role = {
+                    let mut st = self.state.write().await;
+                    st.computer.name = clean.clone();
+                    st.role
+                };
                 {
                     let mut p = self.persisted.lock().await;
-                    p.computer_name = Some(clean);
+                    p.computer_name = Some(clean.clone());
                     let _ = store::save(&p);
+                }
+                if let Some(d) = self.discovery.lock().await.as_ref() {
+                    d.advertise(&clean, role).await;
                 }
                 let _ = self.notify.send(());
                 Reply::ok(n, None)

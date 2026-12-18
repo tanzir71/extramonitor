@@ -781,6 +781,7 @@ dependencies = [
  "extramonitor-web",
  "if-addrs",
  "libc",
+ "mdns-sd",
  "od-windows-sender",
  "serde",
  "serde_json",

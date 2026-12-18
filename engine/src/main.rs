@@ -111,6 +111,9 @@ fn main() {
     info!("extramonitord listening on {}", transport::endpoint_name());
 
     rt.block_on(async move {
+        // Start same-Wi-Fi mDNS advertisement & peer discovery immediately
+        runtime.start_discovery().await;
+
         let rt_health = runtime.clone();
         tokio::spawn(async move {
             let mut interval = tokio::time::interval(Duration::from_secs(1));

@@ -205,6 +205,7 @@ fn main() {
         let _ = spawn_sibling_engine(&["--restore"]);
         return;
     }
+    let start_in_tray = std::env::args().any(|a| a == "--tray");
 
     let latest: Arc<RwLock<Option<Value>>> = Arc::new(RwLock::new(None));
     let (tx, rx) = mpsc::unbounded_channel();
@@ -268,6 +269,12 @@ fn main() {
                 tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
+            if start_in_tray {
+                // Launched at sign-in (`--tray`): destroy the initial webview window so the app sits silently in the tray.
+                if let Some(win) = app.get_webview_window("main") {
+                    let _ = win.close();
+                }
+            }
             Ok(())
         })
         .build(tauri::generate_context!())

@@ -422,6 +422,128 @@ pub fn restore_displays() -> Result<()> {
     Ok(())
 }
 
+/// Resolve the desktop UI executable (`extramonitor.exe` / `extramonitor`) sibling to `extramonitord`.
+pub fn desktop_app_exe() -> std::path::PathBuf {
+    let bin = if cfg!(windows) {
+        "extramonitor.exe"
+    } else {
+        "extramonitor"
+    };
+    if let Ok(cur) = std::env::current_exe() {
+        if let Some(dir) = cur.parent() {
+            let sib = dir.join(bin);
+            if sib.exists() {
+                return sib;
+            }
+        }
+        return cur;
+    }
+    std::path::PathBuf::from(bin)
+}
+
+/// Enable or disable opening ExtraMonitor in the tray when the user signs in.
+/// - Windows: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\ExtraMonitor` -> `"<exe>" --tray`
+/// - Linux: `~/.config/autostart/io.github.tanzir71.extramonitor.desktop`
+pub fn set_open_at_sign_in(enabled: bool) -> Result<()> {
+    #[cfg(windows)]
+    unsafe {
+        use windows::core::w;
+        use windows::Win32::System::Registry::{
+            RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegSetValueExW, HKEY, HKEY_CURRENT_USER,
+            KEY_SET_VALUE, REG_OPTION_NON_VOLATILE, REG_SZ,
+        };
+        let mut hkey = HKEY::default();
+        let rc = RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            w!(r"Software\Microsoft\Windows\CurrentVersion\Run"),
+            None,
+            None,
+            REG_OPTION_NON_VOLATILE,
+            KEY_SET_VALUE,
+            None,
+            &mut hkey,
+            None,
+        );
+        if rc.is_err() {
+            anyhow::bail!("failed to open HKCU Run key: {:?}", rc);
+        }
+        if enabled {
+            let exe = desktop_app_exe();
+            let cmd = format!("\"{}\" --tray", exe.display());
+            let wide: Vec<u16> = cmd.encode_utf16().chain(std::iter::once(0)).collect();
+            let bytes = std::slice::from_raw_parts(wide.as_ptr() as *const u8, wide.len() * 2);
+            let set_rc = RegSetValueExW(hkey, w!("ExtraMonitor"), None, REG_SZ, Some(bytes));
+            let _ = RegCloseKey(hkey);
+            if set_rc.is_err() {
+                anyhow::bail!("failed to write HKCU Run value: {:?}", set_rc);
+            }
+        } else {
+            let _ = RegDeleteValueW(hkey, w!("ExtraMonitor"));
+            let _ = RegCloseKey(hkey);
+        }
+        Ok(())
+    }
+
+    #[cfg(not(windows))]
+    {
+        let dir = std::env::var_os("XDG_CONFIG_HOME")
+            .map(std::path::PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config")))
+            .unwrap_or_else(std::env::temp_dir)
+            .join("autostart");
+        let file = dir.join("io.github.tanzir71.extramonitor.desktop");
+        if enabled {
+            std::fs::create_dir_all(&dir)?;
+            let exe = desktop_app_exe();
+            let content = format!(
+                "[Desktop Entry]\nType=Application\nName=ExtraMonitor\nExec=\"{}\" --tray\nX-GNOME-Autostart-enabled=true\n",
+                exe.display()
+            );
+            std::fs::write(&file, content)?;
+        } else if file.exists() {
+            let _ = std::fs::remove_file(&file);
+        }
+        Ok(())
+    }
+}
+
+/// Check whether OS login autostart is currently enabled for ExtraMonitor.
+pub fn is_open_at_sign_in_enabled() -> Option<bool> {
+    #[cfg(windows)]
+    unsafe {
+        use windows::core::w;
+        use windows::Win32::System::Registry::{
+            RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE,
+        };
+        let mut hkey = HKEY::default();
+        if RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            w!(r"Software\Microsoft\Windows\CurrentVersion\Run"),
+            None,
+            KEY_QUERY_VALUE,
+            &mut hkey,
+        )
+        .is_err()
+        {
+            return Some(false);
+        }
+        let mut size = 0u32;
+        let present =
+            RegQueryValueExW(hkey, w!("ExtraMonitor"), None, None, None, Some(&mut size)).is_ok();
+        let _ = RegCloseKey(hkey);
+        Some(present)
+    }
+
+    #[cfg(not(windows))]
+    {
+        let file = std::env::var_os("XDG_CONFIG_HOME")
+            .map(std::path::PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config")))
+            .map(|d| d.join("autostart").join("io.github.tanzir71.extramonitor.desktop"))?;
+        Some(file.exists())
+    }
+}
+
 /// Run a fixed, whitelisted elevated helper task (`03-SECURITY.md`).
 pub fn run_elevated_task(task: &str) -> Result<()> {
     match task {
@@ -644,5 +766,20 @@ impl Drop for SingleInstance {
         unsafe {
             let _ = windows::Win32::Foundation::CloseHandle(self.handle);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn open_at_sign_in_round_trips_and_restores_previous_state() {
+        let prev = is_open_at_sign_in_enabled().unwrap_or(false);
+        set_open_at_sign_in(true).expect("enable open_at_sign_in");
+        assert_eq!(is_open_at_sign_in_enabled(), Some(true));
+        set_open_at_sign_in(false).expect("disable open_at_sign_in");
+        assert_eq!(is_open_at_sign_in_enabled(), Some(false));
+        let _ = set_open_at_sign_in(prev);
     }
 }
