@@ -49,6 +49,7 @@ class ReceiverServer(
         fun onCursorImage(png: ByteArray, nw: Double, nh: Double, ax: Double, ay: Double)
         fun onSenderSleeping()
         fun onSenderVersion(pv: Int)
+        fun onSenderKeysSupported(supported: Boolean) {}
         fun onUpdateRequired(message: String, store: String?)
         fun onSenderHealth(obj: JSONObject)
         /** Receiver-side telemetry for the sender's log, every ~5 s. */
@@ -69,6 +70,8 @@ class ReceiverServer(
     private var cursorChannel: CursorChannel? = null
 
     @Volatile var senderPv: Int = WireProtocol.ASSUMED_WHEN_ABSENT
+        private set
+    @Volatile var senderKeysSupported: Boolean = false
         private set
 
     private val loggedUnknownTypes = HashSet<String>()
@@ -249,6 +252,14 @@ class ReceiverServer(
 
     fun sendScroll(dx: Double, dy: Double) = send(Messages.scroll(dx, dy))
 
+    fun sendKey(down: Boolean, code: String) {
+        if (senderKeysSupported) send(Messages.key(down, code))
+    }
+
+    fun sendText(text: String) {
+        if (senderKeysSupported && text.isNotEmpty()) send(Messages.text(text))
+    }
+
     fun sendPencil(phase: String, s: PenInput.Sample) = send(Messages.pencil(phase,
         s.copy(x = s.x.coerceIn(0.0, 1.0), y = s.y.coerceIn(0.0, 1.0)), senderNow()))
 
@@ -326,7 +337,10 @@ class ReceiverServer(
             "welcome" -> {
                 val pv = obj.optInt("pv", WireProtocol.ASSUMED_WHEN_ABSENT)
                 senderPv = pv
+                val keys = obj.optJSONObject("xm")?.optBoolean("keys", false) == true
+                senderKeysSupported = keys
                 listener.onSenderVersion(pv)
+                listener.onSenderKeysSupported(keys)
             }
             "streamConfig" -> {
                 val token = obj.optString("codec", "h264").lowercase()

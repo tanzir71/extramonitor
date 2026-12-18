@@ -35,9 +35,12 @@ internal class AccessoryLink private constructor(
     companion object {
         const val MANUFACTURER = "OpenDisplay"
         const val MODEL = "OpenDisplay Receiver"
+        const val XM_MANUFACTURER = "ExtraMonitor"
+        const val XM_MODEL = "ExtraMonitor Screen"
 
         fun isOurs(accessory: UsbAccessory) =
-            accessory.manufacturer == MANUFACTURER && accessory.model == MODEL
+            (accessory.manufacturer == XM_MANUFACTURER && accessory.model == XM_MODEL) ||
+                (accessory.manufacturer == MANUFACTURER && accessory.model == MODEL)
 
         /** Null without permission, or when another process holds it. */
         fun open(manager: UsbManager, accessory: UsbAccessory): AccessoryLink? {

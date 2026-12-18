@@ -1290,6 +1290,7 @@ async fn session<S: AsyncRead + AsyncWrite + Unpin>(
                         }
                     }
                     SenderAction::Proximity(_) => {}
+                    SenderAction::Key(_) | SenderAction::Text(_) => {}
                     SenderAction::Stats(v) => info!("PHONE-STATS {v}"),
                     SenderAction::ReceiverSleeping => info!("receiver sleeping"),
                     SenderAction::ReceiverClosing => return Ok(SessionEnd::ReceiverClosed),

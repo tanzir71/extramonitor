@@ -821,7 +821,9 @@ const IDENTIFY_EVERY: Duration = Duration::from_secs(10);
 /// keeps its live session (PROTOCOL.md §1). The connection closes on return.
 fn identify(stream: TcpStream, within: Duration) -> Option<String> {
     let clock = Clock(Instant::now());
-    let mut session = SenderSession::new(SenderConfig::default());
+    let mut cfg = SenderConfig::default();
+    cfg.keys_supported = true;
+    let mut session = SenderSession::new(cfg);
     // Whatever it would send stays here.
     let _ = session.handle(clock.now(), SenderEvent::Connected);
     let deadline = Instant::now() + within;
@@ -1206,7 +1208,9 @@ fn connection(
                 input @ (SenderAction::Touch(_)
                 | SenderAction::Scroll(_)
                 | SenderAction::Pencil(_)
-                | SenderAction::Proximity(_)) => {
+                | SenderAction::Proximity(_)
+                | SenderAction::Key(_)
+                | SenderAction::Text(_)) => {
                     let live =
                         pipeline.is_some() && shown && !screen_locked.load(Ordering::Relaxed);
                     if let Some(i) = injector.as_mut().filter(|_| live) {
@@ -1215,6 +1219,8 @@ fn connection(
                             SenderAction::Scroll(s) => i.scroll(&s),
                             SenderAction::Pencil(p) => i.pencil(&p),
                             SenderAction::Proximity(p) => i.proximity(&p),
+                            SenderAction::Key(k) => i.key(k.down, &k.code),
+                            SenderAction::Text(t) => i.text(&t.text),
                             _ => {}
                         }
                     }

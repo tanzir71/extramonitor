@@ -100,6 +100,14 @@ object Messages {
     fun scroll(dx: Double, dy: Double): JSONObject =
         JSONObject().put("type", "scroll").put("dx", dx).put("dy", dy)
 
+    /** ExtraMonitor extension (`02-ARCHITECTURE.md`): Web KeyboardEvent.code press/release. */
+    fun key(down: Boolean, code: String): JSONObject =
+        JSONObject().put("type", "key").put("down", down).put("code", code)
+
+    /** ExtraMonitor extension (`02-ARCHITECTURE.md`): text typed from an on-screen keyboard. */
+    fun text(text: String): JSONObject =
+        JSONObject().put("type", "text").put("text", text)
+
     fun simple(type: String): JSONObject = JSONObject().put("type", type)
 
     fun bytes(obj: JSONObject): ByteArray = obj.toString().toByteArray(Charsets.UTF_8)

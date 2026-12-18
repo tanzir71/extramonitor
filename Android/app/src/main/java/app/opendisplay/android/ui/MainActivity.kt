@@ -29,9 +29,15 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import io.github.tanzir71.extramonitor.ui.ExtraMonitorOverlays
+import io.github.tanzir71.extramonitor.ui.ExtraMonitorPrefs
+import io.github.tanzir71.extramonitor.ui.PairedComputer
+import io.github.tanzir71.extramonitor.ui.QrScanActivity
 import app.opendisplay.android.R
 import app.opendisplay.android.net.AccessoryLink
 import app.opendisplay.android.net.Advertiser
@@ -66,7 +72,29 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
     private lateinit var cursorView: CursorView
     private lateinit var blank: View
     private lateinit var idleView: IdleView
+    private lateinit var xmPrefs: ExtraMonitorPrefs
+    private lateinit var xmOverlays: ExtraMonitorOverlays
+    private lateinit var hiddenKeyInput: EditText
     private lateinit var statsText: TextView
+    private var everHadPicture = false
+    private var controlsVisible = false
+    private var pointerTrackpadMode = false
+    private var orientationLocked = false
+    private val hideControlsTask = Runnable {
+        controlsVisible = false
+        if (streamShown) xmOverlays.hideAll()
+    }
+    private val showLostCardTask = Runnable {
+        if (!connected && everHadPicture) {
+            xmOverlays.showLinkLost(xmPrefs.lastComputerName)
+        }
+    }
+    private val darkAfterLostTask = Runnable {
+        if (!connected) {
+            blank.visibility = View.VISIBLE
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
     private lateinit var prefs: AppPrefs
     private lateinit var shake: ShakeDetector
     private var onboarding: androidx.appcompat.app.AlertDialog? = null
@@ -128,6 +156,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
         nightMode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
         Log.init(this)
         prefs = AppPrefs(this)
+        xmPrefs = ExtraMonitorPrefs(this)
         shake = ShakeDetector(this) { showSettings() }
         installId = DeviceIdentity.installId(this)
         wifiLock = createWifiLock()
@@ -163,8 +192,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
             IntentFilter(ACTION_USB_PERMISSION), ContextCompat.RECEIVER_NOT_EXPORTED)
         updatePanel()
         main.post(statsTick)
-        // First run: OpenDisplay is two apps; say so until the first connection.
-        if (!prefs.hasConnectedBefore && !prefs.onboardingDismissed) showOnboarding()
+        handleJoinIntent(intent)
     }
 
     override fun onResume() {
@@ -194,11 +222,7 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
             }
         }
         // Width and light/dark mode are baked into the idle view: rebuild it.
-        val index = root.indexOfChild(idleView)
-        val visibility = idleView.visibility
-        root.removeView(idleView)
-        idleView = IdleView(this, uiKind()) { showSettings() }.apply { this.visibility = visibility }
-        root.addView(idleView, index, FrameLayout.LayoutParams(MATCH, MATCH))
+        xmOverlays.refreshTheme()
         refreshIdle()
     }
 
@@ -260,11 +284,61 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handleJoinIntent(intent)
         // A stopped activity gets this before onStart, which takes it then.
         if (intent.action == UsbManager.ACTION_USB_ACCESSORY_ATTACHED &&
             lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
             takeAccessory()
         }
+    }
+
+    private fun handleJoinIntent(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme == "extramonitor" && uri.host == "join") {
+            val frag = uri.fragment ?: return
+            onQrScanned(frag)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_QR_SCAN && resultCode == RESULT_OK) {
+            val payload = data?.getStringExtra(QrScanActivity.EXTRA_PAYLOAD)
+            if (!payload.isNullOrEmpty()) onQrScanned(payload)
+        }
+    }
+
+    private fun onQrScanned(raw: String) {
+        val frag = raw.substringAfter("#", raw)
+        val parts = frag.split("~")
+        if (parts.size >= 6 && parts[0] == "v1") {
+            val print = parts[1]
+            val addrs = parts[4].split(",").filter { it.isNotBlank() }
+            val pcName = try { java.net.URLDecoder.decode(parts[5], "UTF-8") } catch (_: Exception) { "Computer" }
+            xmPrefs.lastComputerName = pcName
+            xmPrefs.savePairedComputer(
+                PairedComputer(
+                    id = print.take(16),
+                    name = pcName,
+                    os = "",
+                    print = print,
+                    addresses = addrs,
+                )
+            )
+            xmOverlays.showHome()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (controlsVisible) {
+            controlsVisible = false
+            main.removeCallbacks(hideControlsTask)
+            if (streamShown) xmOverlays.hideAll()
+            return
+        }
+        super.onBackPressed()
     }
 
     override fun onStop() {
@@ -367,8 +441,91 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
         }
         root.addView(blank, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        idleView = IdleView(this, uiKind()) { showSettings() }
+        idleView = IdleView(this, uiKind()) { showSettings() }.apply { visibility = View.GONE }
         root.addView(idleView, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        hiddenKeyInput = EditText(this).apply {
+            alpha = 0f
+            isFocusableInTouchMode = true
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    if (count > 0 && s != null) {
+                        val added = s.subSequence(start, start + count).toString()
+                        server.sendText(added)
+                    } else if (before > count) {
+                        server.sendKey(true, "Backspace")
+                        server.sendKey(false, "Backspace")
+                    }
+                }
+                override fun afterTextChanged(s: android.text.Editable?) {
+                    if (!s.isNullOrEmpty()) s.clear()
+                }
+            })
+        }
+        root.addView(hiddenKeyInput, FrameLayout.LayoutParams(1, 1))
+
+        xmOverlays = ExtraMonitorOverlays(
+            this,
+            xmPrefs,
+            object : ExtraMonitorOverlays.Callbacks {
+                override fun onScanCode() {
+                    startActivityForResult(Intent(this@MainActivity, QrScanActivity::class.java), REQ_QR_SCAN)
+                }
+                override fun onConnectComputer(computer: PairedComputer) {
+                    xmPrefs.lastComputerName = computer.name
+                    xmOverlays.hideAll()
+                }
+                override fun onTypeAddress(address: String) {
+                    xmPrefs.lastComputerName = address
+                    xmOverlays.hideAll()
+                }
+                override fun onOpenKeyboard() {
+                    hiddenKeyInput.requestFocus()
+                    val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.showSoftInput(hiddenKeyInput, InputMethodManager.SHOW_IMPLICIT)
+                }
+                override fun onTogglePointerMode(): Boolean {
+                    pointerTrackpadMode = !pointerTrackpadMode
+                    return pointerTrackpadMode
+                }
+                override fun onLockOrientation(): Boolean {
+                    orientationLocked = !orientationLocked
+                    requestedOrientation = if (orientationLocked) {
+                        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
+                    } else {
+                        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                    }
+                    return orientationLocked
+                }
+                override fun onStepTextSize() {
+                    // Re-send hello so sender refreshes scale step
+                    Thread { server.sendHello() }.start()
+                }
+                override fun onLeaveSession() {
+                    everHadPicture = false
+                    controlsVisible = false
+                    main.removeCallbacks(hideControlsTask)
+                    main.removeCallbacks(showLostCardTask)
+                    main.removeCallbacks(darkAfterLostTask)
+                    server.stop("closing")
+                    server.start()
+                    xmOverlays.showHome()
+                }
+                override fun onCancelPairing() {
+                    xmOverlays.showHome()
+                }
+                override fun onSettingsChanged() {
+                    refreshIdle()
+                }
+                override fun onRequestNearbyPermission() {
+                    xmOverlays.showHome()
+                }
+                override fun onDismissCableCard(computerId: String) {}
+            }
+        )
+        root.addView(xmOverlays.container, FrameLayout.LayoutParams(MATCH, MATCH))
+        xmOverlays.showHome()
 
         statsText = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -397,28 +554,27 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
     /** Main thread: reflect connection/picture/sleep state in the views. */
     private fun refreshIdle() {
         val streaming = streamShown
-        idleView.visibility = if (streaming || (connected && senderAsleep)) View.GONE else View.VISIBLE
-        statsText.visibility = if (streaming && prefs.showAnalytics) View.VISIBLE else View.GONE
-        blank.visibility = if (connected && senderAsleep) View.VISIBLE else View.GONE
+        if (streaming) {
+            everHadPicture = true
+            main.removeCallbacks(showLostCardTask)
+            main.removeCallbacks(darkAfterLostTask)
+            if (!controlsVisible) xmOverlays.hideAll()
+        } else if (!connected && !everHadPicture) {
+            xmOverlays.showHome()
+        }
+        statsText.visibility = if (streaming && (prefs.showAnalytics || xmPrefs.showDelay)) View.VISIBLE else View.GONE
+        blank.visibility = if (connected && senderAsleep && xmPrefs.darkOnSleep) View.VISIBLE else View.GONE
         cursorView.visibility = if (streaming) View.VISIBLE else View.INVISIBLE
-        // Input is gated on streaming: a gesture cut off here must still
-        // release the button (and drop a pending hold) on the sender.
         if (!streaming) gestures.cancel()
-        val keepOn = connected && !senderAsleep
+        val keepOn = connected && !senderAsleep && xmPrefs.keepAwake
         if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        // Wi-Fi power save parks the radio between beacons: on a Pixel the
-        // RTT swung 60-240 ms. Hold the radio awake while a Wi-Fi session runs.
         val wantLock = keepOn && transport == "WiFi"
-        if (wantLock && !wifiLock.isHeld) wifiLock.acquire()
-        if (!wantLock && wifiLock.isHeld) wifiLock.release()
+        try {
+            if (wantLock && !wifiLock.isHeld) wifiLock.acquire()
+            if (!wantLock && wifiLock.isHeld) wifiLock.release()
+        } catch (_: SecurityException) {}
 
-        val message = blockingMessage
-        when {
-            message != null -> idleView.setStatus(message, connected = false)
-            connected -> idleView.setStatus(getString(R.string.status_waiting_picture), connected = true)
-            else -> idleView.setStatus(getString(R.string.status_ready), connected = false)
-        }
         updatePanelRateVote()
     }
 
@@ -569,8 +725,24 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
         return rate.roundToInt().coerceAtLeast(30)
     }
 
-    private fun buildHello(cursorPort: Int?): JSONObject =
-        Messages.hello(panel, installId, deviceKind, displayMaxFrameRate, videoCaps, cursorPort)
+    private fun buildHello(cursorPort: Int?): JSONObject {
+        val base = Messages.hello(panel, installId, deviceKind, displayMaxFrameRate, videoCaps, cursorPort)
+        val m = resources.displayMetrics
+        val xdpi = if (m.xdpi in 60f..700f) m.xdpi else 160f
+        val ydpi = if (m.ydpi in 60f..700f) m.ydpi else 160f
+        val mmWide = ((panel.pixelsWide / xdpi) * 25.4f).roundToInt().coerceAtLeast(40)
+        val mmHigh = ((panel.pixelsHigh / ydpi) * 25.4f).roundToInt().coerceAtLeast(40)
+        val kind = if (resources.configuration.smallestScreenWidthDp >= 600) "tablet" else "phone"
+        base.put("xm", JSONObject().apply {
+            put("v", 1)
+            put("name", Build.MODEL ?: deviceKind)
+            put("kind", kind)
+            put("mmWide", mmWide)
+            put("mmHigh", mmHigh)
+            put("os", "Android ${Build.VERSION.RELEASE}")
+        })
+        return base
+    }
 
     // endregion
 
@@ -622,7 +794,16 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
 
     private fun onTouch(event: MotionEvent): Boolean {
         if (!connected || !hasPicture || senderAsleep || blockingMessage != null) return true
+        root.requestUnbufferedDispatch(event)
         val action = event.actionMasked
+        if (action == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 3) {
+            controlsVisible = true
+            xmOverlays.updateTelemetry(transport, stats.lastSummary.e2e50?.roundToInt(), server.senderKeysSupported)
+            xmOverlays.showControlsBar()
+            main.removeCallbacks(hideControlsTask)
+            main.postDelayed(hideControlsTask, 4000)
+            return true
+        }
         // The pen owns the gesture it starts; fingers wait while it is down
         // (palm rejection, as on iOS).
         if (isStylus(event) || pen.penDown) {
@@ -710,6 +891,18 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
             rateHold.reset()
             cursorView.clear()
             refreshIdle()
+            if (everHadPicture) {
+                main.removeCallbacks(showLostCardTask)
+                main.postDelayed(showLostCardTask, 1500)
+                main.removeCallbacks(darkAfterLostTask)
+                main.postDelayed(darkAfterLostTask, 10 * 60 * 1000L)
+            }
+        }
+    }
+
+    override fun onSenderKeysSupported(supported: Boolean) {
+        main.post {
+            xmOverlays.updateTelemetry(transport, stats.lastSummary.e2e50?.roundToInt(), supported)
         }
     }
 
@@ -849,8 +1042,9 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 
     companion object {
-        private const val TAG = "OpenDisplay"
-        private const val ACTION_USB_PERMISSION = "app.opendisplay.android.USB_PERMISSION"
+        private const val TAG = "ExtraMonitor"
+        private const val ACTION_USB_PERMISSION = "io.github.tanzir71.extramonitor.USB_PERMISSION"
+        private const val REQ_QR_SCAN = 402
 
         /**
          * Locked or backgrounded: the sender keeps waiting for us to come

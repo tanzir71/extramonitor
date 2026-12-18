@@ -202,6 +202,12 @@ pub mod input {
         pub fn proximity(&mut self, _: &Proximity) {
             SCRIPT.input.fetch_add(1, SeqCst);
         }
+        pub fn key(&mut self, _: bool, _: &str) {
+            SCRIPT.input.fetch_add(1, SeqCst);
+        }
+        pub fn text(&mut self, _: &str) {
+            SCRIPT.input.fetch_add(1, SeqCst);
+        }
         pub fn release(&mut self) {
             SCRIPT.input_released.fetch_add(1, SeqCst);
         }

@@ -298,29 +298,79 @@ class VideoDecoder(private val callbacks: Callbacks) {
             callbacks.onDecoderError("No ${codec.wire.uppercase()} decoder: ${e.message}")
             return false
         }
-        if (Build.VERSION.SDK_INT >= 30) {
-            val supportsLowLatency = try {
-                created.codecInfo.getCapabilitiesForType(codec.mime)
-                    .isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
-            } catch (_: Exception) {
-                false
-            }
-            if (supportsLowLatency) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
-        }
-        return try {
-            created.configure(format, surface, null, 0)
-            created.start()
-            decoder = created
-            codecName = created.name
-            output = OutputDrain(created).also { it.start() }
-            Log.i(TAG, "decoder ${created.name} configured: ${codec.wire} ${width}x$height")
-            true
-        } catch (e: Exception) {
-            created.release()
-            callbacks.onDecoderError("Decoder setup failed: ${e.message}")
-            Log.w(TAG, "configure failed", e)
+        val supportsLowLatency = Build.VERSION.SDK_INT >= 30 && try {
+            created.codecInfo.getCapabilitiesForType(codec.mime)
+                .isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)
+        } catch (_: Exception) {
             false
         }
+        val codecLower = created.name.lowercase()
+        val isQualcommNon620 = (codecLower.contains("qcom") || codecLower.contains("qti")) &&
+            !Build.HARDWARE.contains("sm7250", ignoreCase = true)
+
+        // Progressive fallback (04-ENGINE.md / Moonlight GPL-3.0 options):
+        // tier 3: all low-latency + vendor + operating rate
+        // tier 2: low-latency + vdec-lowlatency + operating rate
+        // tier 1: low-latency only
+        // tier 0: baseline format
+        var activeCodec: MediaCodec = created
+        for (tier in 3 downTo 0) {
+            val attempt = MediaFormat.createVideoFormat(codec.mime, width, height)
+            when (codec) {
+                Codec.H264 -> {
+                    parameterSets.firstOrNull { AnnexB.nalType(codec, it) == 7 }?.let {
+                        attempt.setByteBuffer("csd-0", ByteBuffer.wrap(AnnexB.join(listOf(it))))
+                    }
+                    parameterSets.firstOrNull { AnnexB.nalType(codec, it) == 8 }?.let {
+                        attempt.setByteBuffer("csd-1", ByteBuffer.wrap(AnnexB.join(listOf(it))))
+                    }
+                }
+                Codec.HEVC -> attempt.setByteBuffer("csd-0", ByteBuffer.wrap(AnnexB.join(parameterSets)))
+            }
+            attempt.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxOf(width * height, minInputSize))
+            attempt.setInteger(MediaFormat.KEY_PRIORITY, 0)
+            if (tier >= 1 && supportsLowLatency && Build.VERSION.SDK_INT >= 30) {
+                attempt.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+            }
+            if (tier >= 2) {
+                attempt.setInteger("vdec-lowlatency", 1)
+                if (isQualcommNon620) {
+                    attempt.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE.toInt())
+                }
+            }
+            if (tier >= 3) {
+                attempt.setInteger("vendor.qti-ext-dec-low-latency.enable", 1)
+                attempt.setInteger("vendor.qti-ext-dec-picture-order.enable", 1)
+                attempt.setInteger("vendor.rtc-ext-dec-low-latency.enable", 1)
+                attempt.setInteger("vendor.low-latency.enable", 1)
+                attempt.setInteger("vendor.hisi-ext-low-latency-video-dec.video-scene-for-low-latency-req", 1)
+                attempt.setInteger("vendor.hisi-ext-low-latency-video-dec.video-scene-for-low-latency-rdy", -1)
+                attempt.setInteger("vendor.sec-dec-output.buffers.usage.value", 1)
+            }
+            try {
+                activeCodec.configure(attempt, surface, null, 0)
+                activeCodec.start()
+                decoder = activeCodec
+                codecName = activeCodec.name
+                output = OutputDrain(activeCodec).also { it.start() }
+                Log.i(TAG, "decoder ${activeCodec.name} configured (tier $tier): ${codec.wire} ${width}x$height")
+                return true
+            } catch (e: Exception) {
+                Log.w(TAG, "configure tier $tier failed: ${e.message}")
+                try { activeCodec.release() } catch (_: Exception) {}
+                if (tier == 0) {
+                    callbacks.onDecoderError("Decoder setup failed: ${e.message}")
+                    return false
+                }
+                activeCodec = try {
+                    MediaCodec.createDecoderByType(codec.mime)
+                } catch (e2: Exception) {
+                    callbacks.onDecoderError("Decoder recreate failed: ${e2.message}")
+                    return false
+                }
+            }
+        }
+        return false
     }
 
     /** streamConfig is authoritative for the codec; the SPS for the picture. */

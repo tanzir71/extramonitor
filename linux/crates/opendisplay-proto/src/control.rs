@@ -416,6 +416,21 @@ pub struct Welcome {
     pub pv: u32,
     #[serde(deserialize_with = "lenient_u32")]
     pub min: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub xm: Option<Value>,
+}
+
+/// ExtraMonitor extension (`02-ARCHITECTURE.md`): keyboard key press/release (`KeyboardEvent.code`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KeyInput {
+    pub down: bool,
+    pub code: String,
+}
+
+/// ExtraMonitor extension (`02-ARCHITECTURE.md`): text typed from an on-screen keyboard.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TextInput {
+    pub text: String,
 }
 
 /// `updateRequired` (§6.2).
@@ -460,6 +475,10 @@ pub enum ControlMessage {
     Pencil(Pencil),
     #[serde(rename = "proximity")]
     Proximity(Proximity),
+    #[serde(rename = "key")]
+    Key(KeyInput),
+    #[serde(rename = "text")]
+    Text(TextInput),
     #[serde(rename = "kf")]
     Kf,
     #[serde(rename = "stats")]
@@ -520,6 +539,8 @@ impl ControlMessage {
             ControlMessage::Scroll(_) => "scroll",
             ControlMessage::Pencil(_) => "pencil",
             ControlMessage::Proximity(_) => "proximity",
+            ControlMessage::Key(_) => "key",
+            ControlMessage::Text(_) => "text",
             ControlMessage::Kf => "kf",
             ControlMessage::Stats(_) => "stats",
             ControlMessage::Sleeping => "sleeping",
@@ -564,6 +585,8 @@ fn is_known_type(kind: &str) -> bool {
             | "scroll"
             | "pencil"
             | "proximity"
+            | "key"
+            | "text"
             | "kf"
             | "stats"
             | "sleeping"
@@ -754,7 +777,7 @@ mod tests {
 
     #[test]
     fn serialises_with_type_tag_and_camel_case() {
-        let p = ControlMessage::Welcome(Welcome { pv: 3, min: 1 })
+        let p = ControlMessage::Welcome(Welcome { pv: 3, min: 1, xm: None })
             .to_payload()
             .unwrap();
         assert_eq!(p, br#"{"type":"welcome","pv":3,"min":1}"#);

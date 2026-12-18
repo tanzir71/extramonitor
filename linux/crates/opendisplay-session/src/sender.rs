@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 use opendisplay_proto::control::{
-    ControlMessage, Cursor, CursorImg, Hello, Pencil, Ping, Pong, Proximity, Scroll, StreamConfig,
-    Touch, UpdateRequired, Welcome,
+    ControlMessage, Cursor, CursorImg, Hello, KeyInput, Pencil, Ping, Pong, Proximity, Scroll,
+    StreamConfig, TextInput, Touch, UpdateRequired, Welcome,
 };
 use opendisplay_proto::video::{Telemetry, encode_video_frame};
 use opendisplay_proto::{Deframer, encode_frame, version};
@@ -24,6 +24,8 @@ pub struct SenderConfig {
     pub use_cursor_udp: bool,
     /// Give up on UDP if no `cursorAck` arrives within this (§6.3: "a few seconds").
     pub cursor_ack_timeout: Duration,
+    /// Advertise `"xm": {"keys": true}` in `welcome` and accept `key`/`text` messages.
+    pub keys_supported: bool,
 }
 
 impl Default for SenderConfig {
@@ -35,6 +37,7 @@ impl Default for SenderConfig {
             liveness_timeout: LIVENESS_TIMEOUT,
             use_cursor_udp: true,
             cursor_ack_timeout: Duration::from_secs(3),
+            keys_supported: false,
         }
     }
 }
@@ -63,6 +66,8 @@ pub enum SenderAction {
     Scroll(Scroll),
     Pencil(Pencil),
     Proximity(Proximity),
+    Key(KeyInput),
+    Text(TextInput),
     Stats(serde_json::Value),
     /// Receiver locked; it will come back (§6.1).
     ReceiverSleeping,
@@ -308,6 +313,10 @@ impl SenderSession {
                 out.push(self.control(&ControlMessage::Welcome(Welcome {
                     pv: version::PV,
                     min: self.cfg.min_receiver_pv,
+                    xm: self
+                        .cfg
+                        .keys_supported
+                        .then(|| serde_json::json!({ "keys": true })),
                 })));
                 if self.receiver_pv < self.cfg.min_receiver_pv {
                     let u = self
@@ -342,6 +351,9 @@ impl SenderSession {
             ControlMessage::Scroll(s) => out.push(SenderAction::Scroll(s)),
             ControlMessage::Pencil(p) => out.push(SenderAction::Pencil(p)),
             ControlMessage::Proximity(p) => out.push(SenderAction::Proximity(p)),
+            ControlMessage::Key(k) if self.cfg.keys_supported => out.push(SenderAction::Key(k)),
+            ControlMessage::Text(t) if self.cfg.keys_supported => out.push(SenderAction::Text(t)),
+            ControlMessage::Key(_) | ControlMessage::Text(_) => {}
             ControlMessage::Stats(v) => out.push(SenderAction::Stats(v)),
             ControlMessage::Sleeping => out.push(SenderAction::ReceiverSleeping),
             ControlMessage::Closing => out.push(SenderAction::ReceiverClosing),
