@@ -1,0 +1,1107 @@
+{
+  "01-desk": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+        "name": "Galaxy Tab S9",
+        "kind": "tablet",
+        "via": "app",
+        "px": {
+          "w": 2560,
+          "h": 1600
+        },
+        "mm": {
+          "w": 237,
+          "h": 148
+        },
+        "at": {
+          "x": 612,
+          "y": 128
+        },
+        "state": "joined",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "wifi",
+          "detail": "5 GHz",
+          "delay": 45,
+          "late": 64,
+          "fps": 60,
+          "stages": {
+            "encode": 5,
+            "send": 8,
+            "decode": 11,
+            "show": 21
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      }
+    ],
+    "nearby": [
+      {
+        "id": "5f0d1a34-6b0a-4e55-8f57-6a1b7a1d9f02",
+        "name": "Pixel 8",
+        "kind": "phone",
+        "os": "Android 16",
+        "secure": true
+      }
+    ],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "02-first-launch": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "unset",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [],
+    "nearby": [],
+    "pairing": null,
+    "setup": {
+      "driver": "missing",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": false,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "03-add-a-screen": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [],
+    "nearby": [],
+    "pairing": {
+      "step": "offer",
+      "qr": "https://tanzir71.github.io/extramonitor/join/#v1~YKP8gM2NCHvIFo9lcCadxQCGOzN0JKB6pxuaEE3CXH8~c6Qm1aQT_yLdrHixBwnZkQ~9012~192.168.0.14~Studio%20PC",
+      "address": "192.168.0.14",
+      "expires": 1797605100000,
+      "browser": "192.168.0.14:9013"
+    },
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "04-pairing": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [],
+    "nearby": [],
+    "pairing": {
+      "step": "compare",
+      "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+      "name": "Galaxy Tab S9",
+      "kind": "tablet",
+      "number": "38 14",
+      "via": "app"
+    },
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "06-weak-link": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+        "name": "Galaxy Tab S9",
+        "kind": "tablet",
+        "via": "app",
+        "px": {
+          "w": 2560,
+          "h": 1600
+        },
+        "mm": {
+          "w": 237,
+          "h": 148
+        },
+        "at": {
+          "x": 612,
+          "y": 128
+        },
+        "state": "late",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "wifi",
+          "detail": "2.4 GHz",
+          "delay": 140,
+          "late": 310,
+          "fps": 31,
+          "stages": {
+            "encode": 5,
+            "send": 96,
+            "decode": 14,
+            "show": 25
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      }
+    ],
+    "nearby": [
+      {
+        "id": "5f0d1a34-6b0a-4e55-8f57-6a1b7a1d9f02",
+        "name": "Pixel 8",
+        "kind": "phone",
+        "os": "Android 16",
+        "secure": true
+      }
+    ],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": {
+      "code": "late",
+      "screen": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10"
+    },
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "07-away": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+        "name": "Galaxy Tab S9",
+        "kind": "tablet",
+        "via": "app",
+        "px": {
+          "w": 2560,
+          "h": 1600
+        },
+        "mm": {
+          "w": 237,
+          "h": 148
+        },
+        "at": {
+          "x": 612,
+          "y": 128
+        },
+        "state": "away",
+        "lastSeen": 1797604800000,
+        "link": null,
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        },
+        "awaySince": 1797603600000,
+        "movedWindows": 1
+      }
+    ],
+    "nearby": [],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "08-three-screens": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "c2",
+        "name": "Mac",
+        "kind": "laptop",
+        "via": "browser",
+        "px": {
+          "w": 2880,
+          "h": 1800
+        },
+        "mm": {
+          "w": 286,
+          "h": 179
+        },
+        "at": {
+          "x": -301,
+          "y": 140
+        },
+        "state": "joined",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "wifi",
+          "detail": "5 GHz",
+          "delay": 60,
+          "late": 90,
+          "fps": 60,
+          "stages": {
+            "encode": 5,
+            "send": 8,
+            "decode": 20,
+            "show": 27
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      },
+      {
+        "id": "c3",
+        "name": "Pixel 8",
+        "kind": "phone",
+        "via": "app",
+        "px": {
+          "w": 1080,
+          "h": 2400
+        },
+        "mm": {
+          "w": 64,
+          "h": 143
+        },
+        "at": {
+          "x": 612,
+          "y": 90
+        },
+        "state": "joined",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "cable",
+          "detail": "",
+          "delay": 40,
+          "late": 64,
+          "fps": 60,
+          "stages": {
+            "encode": 5,
+            "send": 8,
+            "decode": 11,
+            "show": 21
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      }
+    ],
+    "nearby": [],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "11-windows-driver": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [],
+    "nearby": [],
+    "pairing": null,
+    "setup": {
+      "driver": "missing",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": false,
+      "needsSignOut": false
+    },
+    "problem": {
+      "code": "driver-missing"
+    },
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "15-browser-asks": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [],
+    "nearby": [],
+    "pairing": {
+      "step": "compare",
+      "id": "7d2e1f30-5b0a-4c8e-8f57-1c9b0e4a6d21",
+      "name": "Mac",
+      "kind": "laptop",
+      "via": "browser",
+      "number": "38 14"
+    },
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": null,
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "panel-screen-off": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+        "name": "Galaxy Tab S9",
+        "kind": "tablet",
+        "via": "app",
+        "px": {
+          "w": 2560,
+          "h": 1600
+        },
+        "mm": {
+          "w": 237,
+          "h": 148
+        },
+        "at": {
+          "x": 612,
+          "y": 128
+        },
+        "state": "joined",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "wifi",
+          "detail": "5 GHz",
+          "delay": 45,
+          "late": 64,
+          "fps": 60,
+          "stages": {
+            "encode": 5,
+            "send": 8,
+            "decode": 11,
+            "show": 21
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      }
+    ],
+    "nearby": [
+      {
+        "id": "5f0d1a34-6b0a-4e55-8f57-6a1b7a1d9f02",
+        "name": "Pixel 8",
+        "kind": "phone",
+        "os": "Android 16",
+        "secure": true
+      }
+    ],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": {
+      "code": "screen-off",
+      "screen": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10"
+    },
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "panel-firewall": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+        "name": "Galaxy Tab S9",
+        "kind": "tablet",
+        "via": "app",
+        "px": {
+          "w": 2560,
+          "h": 1600
+        },
+        "mm": {
+          "w": 237,
+          "h": 148
+        },
+        "at": {
+          "x": 612,
+          "y": 128
+        },
+        "state": "joined",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "wifi",
+          "detail": "5 GHz",
+          "delay": 45,
+          "late": 64,
+          "fps": 60,
+          "stages": {
+            "encode": 5,
+            "send": 8,
+            "decode": 11,
+            "show": 21
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      }
+    ],
+    "nearby": [
+      {
+        "id": "5f0d1a34-6b0a-4e55-8f57-6a1b7a1d9f02",
+        "name": "Pixel 8",
+        "kind": "phone",
+        "os": "Android 16",
+        "secure": true
+      }
+    ],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "blocked",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": {
+      "code": "firewall",
+      "screen": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10"
+    },
+    "encoder": {
+      "name": "GeForce RTX 3060",
+      "codec": "H.264",
+      "hardware": true
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  },
+  "panel-encoder-missing": {
+    "type": "state",
+    "contract": 1,
+    "version": "1.0.0",
+    "role": "main",
+    "computer": {
+      "name": "Studio PC",
+      "os": "windows",
+      "addresses": [
+        "192.168.0.14"
+      ],
+      "displays": [
+        {
+          "id": "DISPLAY1",
+          "name": "Studio PC",
+          "px": {
+            "w": 2560,
+            "h": 1440
+          },
+          "mm": {
+            "w": 597,
+            "h": 336
+          },
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "wallpaper": "__wallpaper__",
+          "main": true
+        }
+      ]
+    },
+    "screens": [
+      {
+        "id": "b1f0c7c2-0c53-4d0f-9a3c-2d5a6c1e7a10",
+        "name": "Galaxy Tab S9",
+        "kind": "tablet",
+        "via": "app",
+        "px": {
+          "w": 2560,
+          "h": 1600
+        },
+        "mm": {
+          "w": 237,
+          "h": 148
+        },
+        "at": {
+          "x": 612,
+          "y": 128
+        },
+        "state": "joined",
+        "lastSeen": 1797604800000,
+        "link": {
+          "path": "wifi",
+          "detail": "5 GHz",
+          "delay": 45,
+          "late": 64,
+          "fps": 60,
+          "stages": {
+            "encode": 5,
+            "send": 8,
+            "decode": 11,
+            "show": 21
+          }
+        },
+        "options": {
+          "show": "extend",
+          "picture": "text",
+          "scale": 150,
+          "scaleChoices": [
+            100,
+            125,
+            150,
+            175,
+            200
+          ],
+          "turn": true,
+          "touch": true,
+          "battery": false
+        }
+      }
+    ],
+    "nearby": [
+      {
+        "id": "5f0d1a34-6b0a-4e55-8f57-6a1b7a1d9f02",
+        "name": "Pixel 8",
+        "kind": "phone",
+        "os": "Android 16",
+        "secure": true
+      }
+    ],
+    "pairing": null,
+    "setup": {
+      "driver": "ok",
+      "driverVersion": "VDD 25.7.23",
+      "firewall": "ok",
+      "canExtend": true,
+      "needsSignOut": false
+    },
+    "problem": {
+      "code": "encoder-slow",
+      "data": {
+        "command": "sudo dnf swap mesa-va-drivers mesa-va-drivers-freeworld"
+      }
+    },
+    "encoder": {
+      "name": "Processor",
+      "codec": "H.264",
+      "hardware": false
+    },
+    "settings": {
+      "openAtSignIn": true,
+      "moveWindowsBack": true,
+      "allowOpenDisplay": false
+    }
+  }
+}

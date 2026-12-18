@@ -1,0 +1,55 @@
+/* ExtraMonitor tokens. Same names as the Figma variables. */
+:root{
+  --ground:#EAEFF1; --desk:#DDE5E8; --surface:#FFFFFF; --raised:#F3F6F7;
+  --line:#D3DCE0; --line-strong:#93A4AC;
+  --ink:#0F1B22; --ink-2:#465760; --ink-3:#55666F; --on-ink:#FFFFFF;
+  --edge:#1F5BFF; --edge-soft:#DFE8FF;
+  --warn:#855000; --warn-soft:#FAEFDB; --bad:#B3261E; --bad-soft:#FBE5E3;
+  --bezel:#0F1B22;
+  --radius-screen:3px; --radius-control:6px; --radius-panel:10px; --radius-stage:14px; --radius-full:999px;
+  --space-4:4px; --space-8:8px; --space-12:12px; --space-16:16px; --space-20:20px; --space-24:24px;
+  --space-32:32px; --space-48:48px; --space-64:64px; --space-96:96px; --space-128:128px;
+  --sans:"Host Grotesk Variable","Host Grotesk",system-ui,sans-serif;
+  --mono:"Spline Sans Mono Variable","Spline Sans Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow-window:0 16px 40px -8px rgb(15 28 36 / .18);
+  --shadow-lift:0 14px 24px -4px rgb(15 28 36 / .35);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --ground:#0D1418; --desk:#111A1F; --surface:#172127; --raised:#1E2A31;
+  --line:#2A383F; --line-strong:#546871;
+  --ink:#EAF0F2; --ink-2:#A3B3BA; --ink-3:#8799A1; --on-ink:#0D1418;
+  --edge:#7FA2FF; --edge-soft:#1B2B52;
+  --warn:#F0B55A; --warn-soft:#37290F; --bad:#FF9A8F; --bad-soft:#3F1A17;
+  --bezel:#05090B;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1418; --desk:#111A1F; --surface:#172127; --raised:#1E2A31;
+    --line:#2A383F; --line-strong:#546871;
+    --ink:#EAF0F2; --ink-2:#A3B3BA; --ink-3:#8799A1; --on-ink:#0D1418;
+    --edge:#7FA2FF; --edge-soft:#1B2B52;
+    --warn:#F0B55A; --warn-soft:#37290F; --bad:#FF9A8F; --bad-soft:#3F1A17;
+    --bezel:#05090B; color-scheme:dark;
+  }
+}
+/* Type. size / line height / tracking. Never italic. */
+.display-88{font:600 88px/88px var(--sans);letter-spacing:-.035em} /* only the pairing number on a phone */
+.display-56{font:600 56px/60px var(--sans);letter-spacing:-.03em}
+.heading-40{font:600 40px/46px var(--sans);letter-spacing:-.024em}
+.heading-28{font:600 28px/34px var(--sans);letter-spacing:-.018em}
+.heading-24{font:600 24px/30px var(--sans);letter-spacing:-.014em}
+.heading-20{font:600 20px/26px var(--sans);letter-spacing:-.01em}
+.body-18{font:400 18px/28px var(--sans);letter-spacing:-.004em}
+.body-16{font:400 16px/25px var(--sans);letter-spacing:-.002em}
+.ui-15{font:600 15px/20px var(--sans);letter-spacing:-.004em}
+.ui-13{font:400 13px/18px var(--sans)}
+.ui-13-medium{font:500 13px/18px var(--sans)}
+.ui-13-strong{font:600 13px/18px var(--sans)}
+.ui-12{font:400 12px/16px var(--sans)}
+.ui-12-medium{font:500 12px/16px var(--sans)}
+.mono-11{font:400 11px/16px var(--mono)}
+.mono-13{font:400 13px/18px var(--mono)}
+.mono-28{font:400 28px/34px var(--mono);letter-spacing:-.02em}
