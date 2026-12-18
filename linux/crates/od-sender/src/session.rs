@@ -830,6 +830,7 @@ pub async fn run(
                     }
                 }
                 info!("connected to receiver {endpoint}");
+                crate::events::emit("joined", serde_json::json!({ "endpoint": endpoint.to_string() }));
                 let began = Instant::now();
                 let end = session(
                     stream,
@@ -1315,6 +1316,7 @@ async fn session<S: AsyncRead + AsyncWrite + Unpin>(
     if let Some(a) = active.take() {
         a.close(opts.keep_output);
     }
+    crate::events::emit("away", serde_json::json!({}));
     // A write abandoned because the sender is stopping is no failure.
     let result = match result {
         Err(e) if *shutdown.borrow() => {

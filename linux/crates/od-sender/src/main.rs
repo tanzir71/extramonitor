@@ -6,6 +6,7 @@ mod disconnect;
 mod discover;
 mod doctor;
 mod encoder;
+mod events;
 mod latest;
 #[cfg(feature = "pipewire")]
 mod pipewire;
@@ -101,6 +102,12 @@ enum Cmd {
         /// Receiver address (same as `--to host:port`).
         #[arg(long, hide = true, conflicts_with = "to")]
         connect: Option<SocketAddr>,
+        /// Direct TCP address to dial (`127.0.0.1:<port>`, used by extramonitord).
+        #[arg(long, value_name = "HOST:PORT", conflicts_with_all = ["to", "connect"])]
+        dial: Option<SocketAddr>,
+        /// Emit newline-delimited machine-readable events on stdout (`json`).
+        #[arg(long, value_name = "FORMAT")]
+        events: Option<String>,
         /// Only accept a discovered receiver whose name contains this (same as `--to <name>`).
         #[arg(long, hide = true, conflicts_with_all = ["to", "connect"])]
         name: Option<String>,
@@ -327,17 +334,38 @@ fn load_config(explicit: Option<&std::path::Path>) -> Result<config::Config> {
 }
 
 fn main() {
-    tracing_subscriber::fmt()
+    let raw_args: Vec<String> = std::env::args().collect();
+    let json_events = raw_args.windows(2).any(|w| w[0] == "--events" && w[1] == "json")
+        || raw_args.iter().any(|a| a == "--events=json");
+    if json_events {
+        events::enable_json();
+    }
+    let sub = tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
-        .with_target(false)
-        .init();
+        .with_target(false);
+    if json_events {
+        sub.with_writer(std::io::stderr).init();
+    } else {
+        sub.init();
+    }
     let code = match real_main() {
         Ok(code) => code,
         Err(e) => {
+            let ec = exit_code(&e);
+            if events::enabled() {
+                let code_name = if ec == detect::EXIT_UNSUPPORTED {
+                    "desktop-unsupported"
+                } else if ec == EXIT_NO_RECEIVER {
+                    "no-receiver"
+                } else {
+                    "error"
+                };
+                events::emit_error(code_name, &format!("{e:#}"));
+            }
             error!("{e:#}");
-            exit_code(&e)
+            ec
         }
     };
     std::process::exit(code);
@@ -375,6 +403,8 @@ fn real_main() -> Result<i32> {
             usb,
             wait,
             connect,
+            dial,
+            events: events_fmt,
             name,
             bitrate_mbps,
             max_fps,
@@ -390,6 +420,14 @@ fn real_main() -> Result<i32> {
             duration,
             backend,
         } => {
+            if let Some(fmt) = events_fmt.as_deref() {
+                if fmt == "json" {
+                    events::enable_json();
+                } else {
+                    anyhow::bail!("unsupported --events format {fmt:?} (expected `json`)");
+                }
+            }
+            let connect = connect.or(dial);
             let to = to.or(receiver);
             let config = load_config(args.config.as_deref())?;
             let cli = config::Layer {
