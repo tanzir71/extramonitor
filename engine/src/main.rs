@@ -1,10 +1,5 @@
 //! `extramonitord`: the ExtraMonitor background engine.
 
-#[cfg(all(feature = "plain-dev", not(debug_assertions)))]
-compile_error!(
-    "The `plain-dev` feature is for Milestone 2 development only and must never reach a release build."
-);
-
 mod ipc;
 mod layout;
 mod platform;
@@ -115,6 +110,9 @@ fn compute_problem(
 }
 
 struct EngineRuntime {
+    identity: Arc<extramonitor_link::identity::Identity>,
+    trust: extramonitor_link::tls::TrustStore,
+    active_qr: Mutex<Option<extramonitor_link::pairing::QrOffer>>,
     state: Arc<RwLock<State>>,
     persisted: Mutex<store::Persisted>,
     sessions: Mutex<SessionManager>,
@@ -171,18 +169,27 @@ impl EngineRuntime {
             }
             RequestAction::AddScreen => {
                 let mut st = self.state.write().await;
-                let addr = st
-                    .computer
-                    .addresses
-                    .first()
-                    .cloned()
-                    .unwrap_or_else(|| "127.0.0.1".into());
+                let addrs = if st.computer.addresses.is_empty() {
+                    vec!["127.0.0.1".into()]
+                } else {
+                    st.computer.addresses.clone()
+                };
+                let addr = addrs[0].clone();
                 let browser = format!("{addr}:9013");
                 let expires = now_ms() + 300_000;
-                let name_enc = st.computer.name.replace(' ', "%20");
-                let qr = format!(
-                    "https://tanzir71.github.io/extramonitor/join/#v1~dev~dev~9012~{addr}~{name_enc}"
-                );
+                let qr = match extramonitor_link::pairing::QrOffer::generate(
+                    self.identity.print,
+                    9012,
+                    addrs,
+                    st.computer.name.clone(),
+                ) {
+                    Ok(offer) => {
+                        let url = offer.url();
+                        *self.active_qr.lock().await = Some(offer);
+                        url
+                    }
+                    Err(_) => format!("https://tanzir71.github.io/extramonitor/join/#v1~{}~invalid~9012~{addr}~PC", self.identity.print_b64()),
+                };
                 st.pairing = Some(Pairing::Offer {
                     qr,
                     address: addr,
@@ -222,15 +229,12 @@ impl EngineRuntime {
                 }
             }
             RequestAction::ConnectAddress { address } => {
-                #[cfg(not(feature = "plain-dev"))]
-                {
-                    let allow = self.state.read().await.settings.allow_open_display;
-                    if !allow {
-                        return Reply::err(
-                            n,
-                            "direct plain connections require Allow OpenDisplay apps in settings",
-                        );
-                    }
+                let allow = self.state.read().await.settings.allow_open_display;
+                if !allow {
+                    return Reply::err(
+                        n,
+                        "plain OpenDisplay connections are off; turn on Let OpenDisplay apps connect in settings",
+                    );
                 }
                 let id = uuid::Uuid::new_v4().to_string();
                 let addr = if address.contains(':') {
@@ -550,7 +554,23 @@ fn main() {
     let (notify, _) = broadcast::channel(64);
     let (shutdown, mut shutdown_rx) = broadcast::channel(4);
 
+    let identity = Arc::new(
+        extramonitor_link::identity::Identity::load_or_create(&store::data_dir())
+            .expect("create or load ExtraMonitor ECDSA P-256 identity"),
+    );
+    let trust = extramonitor_link::tls::TrustStore::new();
+    for dev in &persisted.devices {
+        if let Some(p_b64) = &dev.print {
+            if let Ok(p) = extramonitor_link::identity::decode_print(p_b64) {
+                trust.allow(p);
+            }
+        }
+    }
+
     let runtime = Arc::new(EngineRuntime {
+        identity,
+        trust,
+        active_qr: Mutex::new(None),
         state: Arc::new(RwLock::new(initial)),
         persisted: Mutex::new(persisted),
         sessions: Mutex::new(SessionManager::new()),
