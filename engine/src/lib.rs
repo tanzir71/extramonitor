@@ -18,8 +18,9 @@ use tokio::sync::{broadcast, Mutex, RwLock};
 
 use crate::health::HealthTracker;
 use crate::ipc::{
-    DriverStatus, FirewallStatus, Pairing, Problem, ProblemCode, Reply, RequestAction,
-    RequestEnvelope, Role, ScreenKind, ScreenOptions, ScreenState, State, Wh, Xy,
+    DriverStatus, FirewallStatus, Link, LinkPath, LinkStages, Pairing, Problem, ProblemCode, Reply,
+    RequestAction, RequestEnvelope, Role, Screen, ScreenKind, ScreenOptions, ScreenState,
+    ScreenVia, State, Wh, Xy,
 };
 use crate::layout::DeskRect;
 use crate::runner::{now_ms, SessionManager};
@@ -43,6 +44,8 @@ pub struct EngineRuntime {
     pub identity: Arc<extramonitor_link::identity::Identity>,
     pub trust: extramonitor_link::tls::TrustStore,
     pub active_qr: Mutex<Option<extramonitor_link::pairing::QrOffer>>,
+    pub web_server: Mutex<Option<Arc<extramonitor_web::WebServer>>>,
+    pub pending_web_ticket: Mutex<Option<String>>,
     pub state: Arc<RwLock<State>>,
     pub persisted: Mutex<store::Persisted>,
     pub sessions: Mutex<SessionManager>,
@@ -76,6 +79,8 @@ impl EngineRuntime {
             identity,
             trust,
             active_qr: Mutex::new(None),
+            web_server: Mutex::new(None),
+            pending_web_ticket: Mutex::new(None),
             state: Arc::new(RwLock::new(initial)),
             persisted: Mutex::new(persisted),
             sessions: Mutex::new(SessionManager::new()),
@@ -196,6 +201,186 @@ impl EngineRuntime {
         }
     }
 
+    async fn ensure_web_server(self: &Arc<Self>, pc_name: String, addrs: Vec<String>) {
+        if let Some(existing) = self.web_server.lock().await.as_ref() {
+            existing.set_offering(true).await;
+            return;
+        }
+        let lan_ips: Vec<std::net::IpAddr> = addrs
+            .iter()
+            .filter_map(|s| s.parse::<std::net::IpAddr>().ok())
+            .collect();
+        let local_host = Some(format!("{}.local", platform::hostname().to_ascii_lowercase()));
+        let cfg = extramonitor_web::WebConfig {
+            computer_name: pc_name,
+            http_port: 9013,
+            rtc_port: 9014,
+            lan_ips,
+            local_host,
+        };
+        let (ev_tx, mut ev_rx) = tokio::sync::mpsc::unbounded_channel();
+        match extramonitor_web::WebServer::start(cfg, ev_tx).await {
+            Ok(srv) => {
+                *self.web_server.lock().await = Some(Arc::new(srv));
+                let rt = self.clone();
+                tokio::spawn(async move {
+                    while let Some(ev) = ev_rx.recv().await {
+                        rt.handle_web_event(ev).await;
+                    }
+                });
+            }
+            Err(e) => {
+                self.log_line(format!("browser server failed to start on 9013: {e:#}"));
+            }
+        }
+    }
+
+    async fn maybe_close_web_server(&self) {
+        let should_close = {
+            let g = self.web_server.lock().await;
+            if let Some(srv) = g.as_ref() {
+                srv.set_offering(false).await;
+                srv.active_count().await == 0
+            } else {
+                false
+            }
+        };
+        if should_close {
+            if let Some(srv) = self.web_server.lock().await.take() {
+                srv.shutdown().await;
+            }
+        }
+    }
+
+    async fn handle_web_event(self: &Arc<Self>, ev: extramonitor_web::WebEvent) {
+        match ev {
+            extramonitor_web::WebEvent::Ask {
+                ticket,
+                id,
+                name,
+                kind,
+                number,
+            } => {
+                *self.pending_web_ticket.lock().await = Some(ticket);
+                let sk = match kind.to_ascii_lowercase().as_str() {
+                    "iphone" | "phone" => ScreenKind::Phone,
+                    "ipad" | "tablet" => ScreenKind::Tablet,
+                    _ => ScreenKind::Laptop,
+                };
+                self.state.write().await.pairing = Some(Pairing::Compare {
+                    id,
+                    name,
+                    kind: sk,
+                    via: ScreenVia::Browser,
+                    number,
+                });
+                let _ = self.notify.send(());
+            }
+            extramonitor_web::WebEvent::Joined {
+                id,
+                name,
+                kind,
+                px,
+                mm,
+                profile,
+                loopback_addr,
+            } => {
+                let sk = match kind.to_ascii_lowercase().as_str() {
+                    "iphone" | "phone" => ScreenKind::Phone,
+                    "ipad" | "tablet" => ScreenKind::Tablet,
+                    _ => ScreenKind::Laptop,
+                };
+                let main_right = {
+                    let st = self.state.read().await;
+                    st.computer
+                        .displays
+                        .first()
+                        .map(|d| d.at.x + d.mm.w as f64)
+                        .unwrap_or(508.0)
+                };
+                let opts = ScreenOptions::default();
+                let scr = Screen {
+                    id: id.clone(),
+                    name,
+                    kind: sk,
+                    via: ScreenVia::Browser,
+                    px: Wh { w: px.0, h: px.1 },
+                    mm: Wh { w: mm.0, h: mm.1 },
+                    at: Xy {
+                        x: main_right,
+                        y: 60.0,
+                    },
+                    state: ScreenState::Joined,
+                    away_since: None,
+                    last_seen: now_ms(),
+                    moved_windows: None,
+                    link: Some(Link {
+                        path: LinkPath::Wifi,
+                        detail: "in a browser".into(),
+                        delay: 40,
+                        late: 60,
+                        fps: 60,
+                        stages: LinkStages {
+                            encode: 6,
+                            send: 8,
+                            decode: 12,
+                            show: 14,
+                        },
+                    }),
+                    options: opts.clone(),
+                };
+                {
+                    let mut st = self.state.write().await;
+                    st.screens.retain(|s| s.id != id);
+                    st.screens.push(scr);
+                    st.pairing = None;
+                }
+                // Dial the bridge's loopback OpenDisplay TCP endpoint with the negotiated H.264 profile
+                unsafe {
+                    std::env::set_var("XM_H264_PROFILE", profile.as_str());
+                }
+                self.sessions.lock().await.start_screen(
+                    id,
+                    loopback_addr.to_string(),
+                    opts,
+                    self.state.clone(),
+                    self.notify.clone(),
+                );
+                let _ = self.notify.send(());
+            }
+            extramonitor_web::WebEvent::Delay { id, delay_ms, .. } => {
+                let mut st = self.state.write().await;
+                if let Some(scr) = st.screens.iter_mut().find(|s| s.id == id) {
+                    if let Some(link) = scr.link.as_mut() {
+                        link.delay = delay_ms;
+                        link.late = delay_ms.saturating_add(20);
+                    }
+                }
+                let _ = self.notify.send(());
+            }
+            extramonitor_web::WebEvent::ScaleChanged { id, scale } => {
+                let mut st = self.state.write().await;
+                if let Some(scr) = st.screens.iter_mut().find(|s| s.id == id) {
+                    scr.options.scale = scale;
+                }
+                let _ = self.notify.send(());
+            }
+            extramonitor_web::WebEvent::BrowserSilent { id } => {
+                self.health.lock().await.browser_silent_screen = Some(id);
+                self.recompute_problem().await;
+                let _ = self.notify.send(());
+            }
+            extramonitor_web::WebEvent::Closed { id } => {
+                self.sessions.lock().await.stop_screen(&id);
+                self.health.lock().await.clear_screen(&id);
+                self.state.write().await.screens.retain(|s| s.id != id);
+                self.recompute_problem().await;
+                self.maybe_close_web_server().await;
+                let _ = self.notify.send(());
+            }
+        }
+    }
+
     pub async fn handle_request(self: Arc<Self>, req: RequestEnvelope) -> Reply {
         let n = req.n;
         match req.action {
@@ -223,32 +408,36 @@ impl EngineRuntime {
                 Reply::ok(n, None)
             }
             RequestAction::AddScreen => {
-                let mut st = self.state.write().await;
-                let addrs = if st.computer.addresses.is_empty() {
-                    vec!["127.0.0.1".into()]
-                } else {
-                    st.computer.addresses.clone()
+                let (pc_name, addrs, addr, browser, expires, qr) = {
+                    let st = self.state.read().await;
+                    let addrs = if st.computer.addresses.is_empty() {
+                        vec!["127.0.0.1".into()]
+                    } else {
+                        st.computer.addresses.clone()
+                    };
+                    let addr = addrs[0].clone();
+                    let browser = format!("{addr}:9013");
+                    let expires = now_ms() + 300_000;
+                    let qr = match extramonitor_link::pairing::QrOffer::generate(
+                        self.identity.print,
+                        9012,
+                        addrs.clone(),
+                        st.computer.name.clone(),
+                    ) {
+                        Ok(offer) => {
+                            let url = offer.url();
+                            *self.active_qr.lock().await = Some(offer);
+                            url
+                        }
+                        Err(_) => format!(
+                            "https://tanzir71.github.io/extramonitor/join/#v1~{}~invalid~9012~{addr}~PC",
+                            self.identity.print_b64()
+                        ),
+                    };
+                    (st.computer.name.clone(), addrs, addr, browser, expires, qr)
                 };
-                let addr = addrs[0].clone();
-                let browser = format!("{addr}:9013");
-                let expires = now_ms() + 300_000;
-                let qr = match extramonitor_link::pairing::QrOffer::generate(
-                    self.identity.print,
-                    9012,
-                    addrs,
-                    st.computer.name.clone(),
-                ) {
-                    Ok(offer) => {
-                        let url = offer.url();
-                        *self.active_qr.lock().await = Some(offer);
-                        url
-                    }
-                    Err(_) => format!(
-                        "https://tanzir71.github.io/extramonitor/join/#v1~{}~invalid~9012~{addr}~PC",
-                        self.identity.print_b64()
-                    ),
-                };
-                st.pairing = Some(Pairing::Offer {
+                self.ensure_web_server(pc_name, addrs).await;
+                self.state.write().await.pairing = Some(Pairing::Offer {
                     qr,
                     address: addr,
                     browser,
@@ -260,12 +449,25 @@ impl EngineRuntime {
             RequestAction::CancelPairing => {
                 self.state.write().await.pairing = None;
                 *self.active_qr.lock().await = None;
+                if let Some(ticket) = self.pending_web_ticket.lock().await.take() {
+                    if let Some(srv) = self.web_server.lock().await.as_ref() {
+                        let _ = srv.answer_ticket(&ticket, false).await;
+                    }
+                }
+                self.maybe_close_web_server().await;
                 let _ = self.notify.send(());
                 Reply::ok(n, None)
             }
             RequestAction::AnswerPairing { accept } => {
-                let mut st = self.state.write().await;
-                st.pairing = None;
+                if let Some(ticket) = self.pending_web_ticket.lock().await.take() {
+                    if let Some(srv) = self.web_server.lock().await.as_ref() {
+                        let _ = srv.answer_ticket(&ticket, accept).await;
+                    }
+                }
+                self.state.write().await.pairing = None;
+                if !accept {
+                    self.maybe_close_web_server().await;
+                }
                 let _ = self.notify.send(());
                 Reply::ok(
                     n,

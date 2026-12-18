@@ -11,7 +11,7 @@ use windows::Win32::Graphics::Dxgi::Common::DXGI_MODE_ROTATION_IDENTITY;
 use crate::annexb::Encoded;
 use crate::capture::{self, Capturer, Gpu, Grab};
 use crate::encoder::{Converter, Encoder};
-pub use crate::encoder::{EncoderConfig, SOFTWARE_MAX_FPS};
+pub use crate::encoder::{EncoderConfig, H264Profile, SOFTWARE_MAX_FPS};
 
 pub struct Video {
     cap: Capturer,

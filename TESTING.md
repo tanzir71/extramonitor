@@ -18,3 +18,11 @@ Automated unit, integration, security, and Playwright browser checks are run loc
 3. Verify **window return**: place two windows on the tablet, disconnect or sleep the tablet, drag one window to a new spot on the main monitor, leave the other untouched, wake/reconnect the tablet -> confirm the untouched window returns to the tablet and the user-moved window stays where you moved it.
 4. Verify **resilience without errors**: sleep and wake the tablet, switch Wi-Fi between 2.4 GHz and 5 GHz, sleep and wake the computer, unplug USB cable while Wi-Fi is available (virtual monitor stays for 10 s so windows do not jump), and change main display resolution.
 5. Verify **Safe Mode restore**: run `extramonitor.exe --restore` (or `extramonitord.exe --restore`) and confirm every virtual display detaches immediately.
+
+---
+
+## H7 — Any Browser on Real Devices (`11-BROWSER.md`)
+Automated Playwright E2E verified installed Chrome (including silent reconnect after link cut and `--disable-accelerated-video-decode` Main profile negotiation) and Microsoft Edge over the PC's real LAN IP on ports `9013/tcp` and `9014/udp`. Verify on additional physical devices:
+1. **Safari on macOS** and **Safari on iPadOS** (also verify `"Full screen"` button hides on iPhone where `document.fullscreenEnabled` is false).
+2. **Chrome on a Chromebook or old laptop**: verify crisp text, pointer overlay, touch/pen pressure, scrolling, full screen, and check whether the device falls asleep while streaming (if so, enable the sleep-hint line for that device kind).
+3. **5-minute soak test** on LAN Wi-Fi + film delay at 240 fps as in Milestone 10.

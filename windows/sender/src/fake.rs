@@ -227,6 +227,14 @@ pub mod video {
 
     pub const SOFTWARE_MAX_FPS: u32 = 30;
 
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+    pub enum H264Profile {
+        #[default]
+        High,
+        Main,
+        Baseline,
+    }
+
     #[derive(Clone, Copy)]
     pub struct EncoderConfig {
         pub width: u32,
@@ -235,6 +243,7 @@ pub mod video {
         pub bitrate: u32,
         pub prefer_software: bool,
         pub low_power: bool,
+        pub profile: H264Profile,
     }
 
     pub struct Runtime;

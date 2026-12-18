@@ -616,6 +616,15 @@ impl Pipeline {
                         return;
                     }
                 };
+                let profile = match std::env::var("XM_H264_PROFILE")
+                    .unwrap_or_default()
+                    .to_ascii_lowercase()
+                    .as_str()
+                {
+                    "baseline" | "42e0" => video::H264Profile::Baseline,
+                    "main" | "4d" => video::H264Profile::Main,
+                    _ => video::H264Profile::High,
+                };
                 let cfg = EncoderConfig {
                     width,
                     height,
@@ -623,6 +632,7 @@ impl Pipeline {
                     bitrate,
                     prefer_software: software,
                     low_power,
+                    profile,
                 };
                 let mut pause = Pause::default();
                 while !s.load(Ordering::Relaxed) {

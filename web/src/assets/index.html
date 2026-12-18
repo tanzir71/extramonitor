@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ExtraMonitor</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="stage">
+  <video id="vid" autoplay muted playsinline></video>
+  <canvas id="ptr"></canvas>
+
+  <div id="topbar" class="hidden" role="toolbar" aria-label="Screen controls">
+    <span class="bar-name" id="bar-name">ExtraMonitor</span>
+    <div class="bar-actions">
+      <button class="btn btn-primary" id="btn-full" type="button">Full screen</button>
+      <label class="scale-wrap" for="sel-scale">Text size
+        <select id="sel-scale" aria-label="Text size">
+          <option value="100">100%</option>
+          <option value="125">125%</option>
+          <option value="150" selected>150%</option>
+          <option value="175">175%</option>
+          <option value="200">200%</option>
+        </select>
+      </label>
+      <button class="btn btn-quiet" id="btn-leave" type="button">Leave</button>
+    </div>
+  </div>
+
+  <div id="card-wrap">
+    <main class="card" id="card-ask">
+      <div class="brand">ExtraMonitor</div>
+      <h1 id="ask-title">Check this number on your computer</h1>
+      <div class="big-num" id="pair-num">----</div>
+      <p class="sub" id="ask-sub">Waiting for you to let this screen join.</p>
+      <div class="card-actions">
+        <button class="btn btn-secondary" id="btn-cancel" type="button">Cancel</button>
+      </div>
+    </main>
+
+    <main class="card hidden" id="card-lost">
+      <h1>Link lost</h1>
+      <p class="sub" id="lost-sub">Looking for your computer…</p>
+      <div class="card-actions">
+        <button class="btn btn-secondary" id="btn-lost-leave" type="button">Leave</button>
+      </div>
+    </main>
+
+    <main class="card hidden" id="card-old">
+      <h1>Browser not supported</h1>
+      <p class="sub" id="old-msg">This browser is too old to show the picture. Try a newer one on this device.</p>
+    </main>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

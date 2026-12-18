@@ -278,6 +278,31 @@ impl Converter {
 // ---------------------------------------------------------------------------
 // Media Foundation encoder
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum H264Profile {
+    #[default]
+    High,
+    Main,
+    Baseline,
+}
+
+impl H264Profile {
+    /// Pick High if any entry starts with `64` or mentions `high`, else Main (`4d`), else Baseline (`42e0`/`42`).
+    pub fn choose(profiles: &[String]) -> Self {
+        if profiles.is_empty() {
+            return Self::High;
+        }
+        let lower: Vec<String> = profiles.iter().map(|p| p.to_ascii_lowercase()).collect();
+        if lower.iter().any(|p| p.starts_with("64") || p.contains("high")) {
+            Self::High
+        } else if lower.iter().any(|p| p.starts_with("4d") || p.contains("main")) {
+            Self::Main
+        } else {
+            Self::Baseline
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct EncoderConfig {
     pub width: u32,
@@ -287,6 +312,8 @@ pub struct EncoderConfig {
     pub prefer_software: bool,
     /// Battery saver: favour encoder speed (less GPU/CPU time per frame).
     pub low_power: bool,
+    /// H.264 profile requested by receiver (`04-ENGINE.md` / `11-BROWSER.md`).
+    pub profile: H264Profile,
 }
 
 pub struct Encoder {
@@ -339,7 +366,12 @@ fn media_type(sub: &GUID, cfg: &EncoderConfig) -> Result<IMFMediaType> {
         t.SetUINT32(&MF_MT_VIDEO_NOMINAL_RANGE, MFNominalRange_16_235.0 as u32)?;
         if *sub == MFVideoFormat_H264 {
             t.SetUINT32(&MF_MT_AVG_BITRATE, cfg.bitrate)?;
-            t.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High.0 as u32)?;
+            let mf_profile = match cfg.profile {
+                H264Profile::High => eAVEncH264VProfile_High.0 as u32,
+                H264Profile::Main => eAVEncH264VProfile_Main.0 as u32,
+                H264Profile::Baseline => eAVEncH264VProfile_ConstrainedBase.0 as u32,
+            };
+            t.SetUINT32(&MF_MT_MPEG2_PROFILE, mf_profile)?;
         }
         Ok(t)
     }

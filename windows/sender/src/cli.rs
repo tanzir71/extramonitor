@@ -432,6 +432,7 @@ fn probe(
             bitrate: 8_000_000,
             prefer_software: software,
             low_power: false,
+            profile: encoder::H264Profile::High,
         },
     )?;
     println!(

@@ -1,6 +1,0 @@
-<video id=v autoplay muted playsinline style="width:100%"></video><script>
-window.lat=[];const k=document.createElement('canvas');k.width=640;k.height=40;const kx=k.getContext('2d',{willReadFrequently:true});
-function f(now,m){const q=v.videoWidth/1280;kx.drawImage(v,0,0,640*q,40*q,0,0,640,40);const d=kx.getImageData(0,20,640,1).data;let t=0;for(let b=0;b<16;b++)if(d[(b*40+20)*4]>128)t|=1<<b;const n=Math.floor(performance.timeOrigin+performance.now())%65536;lat.push((n-t+65536)%65536);v.requestVideoFrameCallback(f)}
-(async()=>{const p=new RTCPeerConnection();window.p=p;let o;while(!(o=await(await fetch('/m/offer')).json()))await new Promise(r=>setTimeout(r,100));
- p.ontrack=e=>{const j=new URLSearchParams(location.search).get('j');if(j!==null)e.receiver.jitterBufferTarget=+j;v.srcObject=new MediaStream([e.track]);v.requestVideoFrameCallback(f)};
- p.ondatachannel=e=>{window.dc=e.channel};await p.setRemoteDescription(o);const T=p.getTransceivers()[0];const C=RTCRtpReceiver.getCapabilities('video').codecs;window.profiles=C.filter(c=>c.mimeType==='video/H264').map(c=>c.sdpFmtpLine);T.setCodecPreferences(C.filter(c=>c.mimeType==='video/H264'));await p.setLocalDescription(await p.createAnswer());await fetch('/m/answer',{method:'POST',body:JSON.stringify(p.localDescription)})})()</script>
