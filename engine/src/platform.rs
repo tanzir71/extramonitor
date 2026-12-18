@@ -225,14 +225,170 @@ pub fn detect_setup() -> Setup {
             desktop,
             DesktopKind::Gnome | DesktopKind::Kde | DesktopKind::Hyprland | DesktopKind::Sway
         );
+        let needs_sign_out = if desktop == DesktopKind::Kde {
+            detect_kde_needs_sign_out()
+        } else {
+            false
+        };
         Setup {
             driver: DriverStatus::NotNeeded,
             driver_version: None,
             firewall: FirewallStatus::Unknown,
             can_extend,
-            needs_sign_out: false,
+            needs_sign_out,
         }
     }
+}
+
+#[cfg(not(windows))]
+fn detect_kde_needs_sign_out() -> bool {
+    for bin in ["kwin_wayland", "plasmashell"] {
+        if let Ok(out) = std::process::Command::new(bin).arg("--version").output() {
+            let txt = String::from_utf8_lossy(&out.stdout);
+            if let Some(ver) = crate::health::parse_plasma_version(&txt) {
+                return crate::health::plasma_needs_sign_out(ver);
+            }
+        }
+    }
+    false
+}
+
+/// Count of active non-virtual physical monitors currently attached to the desktop.
+pub fn active_real_display_count() -> usize {
+    #[cfg(windows)]
+    {
+        od_windows_sender::display::monitors()
+            .iter()
+            .filter(|m| !od_windows_sender::display::looks_virtual(m))
+            .count()
+    }
+    #[cfg(not(windows))]
+    {
+        1
+    }
+}
+
+/// Virtual monitor device paths that exist in Windows display config but are NOT currently active.
+pub fn inactive_virtual_monitors() -> Vec<String> {
+    #[cfg(windows)]
+    {
+        let active: std::collections::HashSet<String> = od_windows_sender::display::monitors()
+            .into_iter()
+            .map(|m| m.device_path.to_ascii_lowercase())
+            .collect();
+        od_windows_sender::display::virtual_monitors()
+            .into_iter()
+            .filter(|p| !active.contains(&p.to_ascii_lowercase()))
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
+/// Active virtual monitor bounding rectangles (`(device_path, WinRect)`).
+pub fn active_virtual_rects() -> Vec<(String, crate::window_restore::WinRect)> {
+    #[cfg(windows)]
+    {
+        od_windows_sender::display::monitors()
+            .into_iter()
+            .filter(|m| od_windows_sender::display::looks_virtual(m))
+            .map(|m| {
+                (
+                    m.device_path,
+                    crate::window_restore::WinRect {
+                        left: m.rect.left,
+                        top: m.rect.top,
+                        right: m.rect.right,
+                        bottom: m.rect.bottom,
+                    },
+                )
+            })
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
+/// Re-attach an inactive virtual monitor using `SetDisplayConfig` (`07-PROBLEMS.md`: `screen-off`).
+pub fn attach_screen_off(width: u32, height: u32) -> Result<()> {
+    #[cfg(windows)]
+    {
+        let inactive = inactive_virtual_monitors();
+        if let Some(path) = inactive.first() {
+            let mode = od_windows_sender::desktop::OutputMode {
+                width: width.max(800),
+                height: height.max(600),
+                hz: 60,
+                scale: 1.0,
+            };
+            od_windows_sender::display::attach_virtual_monitor(path, &mode);
+        }
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (width, height);
+        Ok(())
+    }
+}
+
+/// Run elevated driver installation and wait up to 15 s for a virtual monitor (`07-PROBLEMS.md`).
+pub fn install_driver_and_wait() -> DriverStatus {
+    #[cfg(windows)]
+    {
+        if run_elevated_task("install-driver").is_err() {
+            return DriverStatus::Refused;
+        }
+        // Also open firewall for private networks in the same setup step (`07-PROBLEMS.md`)
+        let _ = run_elevated_task("firewall");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        while std::time::Instant::now() < deadline {
+            if od_windows_sender::driver::installed()
+                && !od_windows_sender::display::virtual_monitors().is_empty()
+            {
+                return DriverStatus::Ok;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        if od_windows_sender::driver::installed() {
+            DriverStatus::Ok
+        } else {
+            DriverStatus::Refused
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        DriverStatus::NotNeeded
+    }
+}
+
+/// Detect the verified `encoder-slow` package command on Linux, or `None` if unverified.
+#[allow(unused_mut)]
+pub fn detect_encoder_slow_data() -> std::collections::BTreeMap<String, String> {
+    let mut data = std::collections::BTreeMap::new();
+    #[cfg(not(windows))]
+    {
+        if let Ok(os_rel) = std::fs::read_to_string("/etc/os-release") {
+            let vendor = crate::health::detect_linux_gpu_vendor();
+            if let Some((distro, cmd)) =
+                crate::health::resolve_encoder_slow_command(&os_rel, vendor, |bin| {
+                    std::process::Command::new("which")
+                        .arg(bin)
+                        .output()
+                        .map(|o| o.status.success())
+                        .unwrap_or(false)
+                })
+            {
+                data.insert("distro".into(), distro);
+                data.insert("command".into(), cmd);
+            }
+        }
+    }
+    data
 }
 
 pub fn detect_encoder() -> Option<EncoderInfo> {
@@ -407,8 +563,14 @@ pub fn build_bug_report(state: &crate::ipc::State, recent_logs: &[String]) -> St
     }
     out.push_str("Recent logs (redacted):\n");
     for line in recent_logs.iter().rev().take(200).rev() {
+        let mut clean = redact_ips(line);
+        for (i, s) in state.screens.iter().enumerate() {
+            if !s.name.is_empty() {
+                clean = clean.replace(&s.name, &format!("screen {}", i + 1));
+            }
+        }
         out.push_str("  ");
-        out.push_str(&redact_ips(line));
+        out.push_str(&clean);
         out.push('\n');
     }
     out

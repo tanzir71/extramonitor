@@ -1,0 +1,20 @@
+# ExtraMonitor — Manual & Hardware Testing Checklist (`TESTING.md`)
+
+Automated unit, integration, security, and Playwright browser checks are run locally during development. The items below require physical hardware, an interactive desktop session, or external account access and should be verified on real devices before tagging a public release.
+
+---
+
+## H2 — Interactive Windows Desktop Duplication
+1. Run `extramonitord.exe` from an interactive Windows desktop session (non-service / non-headless session so DXGI `DuplicateOutput1` has desktop access).
+2. Connect an Android tablet or `tools/android/mock-receiver.py` and verify live H.264 frames stream smoothly with low CPU.
+
+## H4 — Android App on Physical Devices (API 26 & API 36)
+1. Install `app-debug.apk` (or release APK) on an Android 8.0 (API 26) and Android 16 (API 36) tablet/phone.
+2. Verify all 11 screens match `handover/screens/android-*.png`: home, scanning, joined, 3-finger controls pill, link lost (dimmed last picture stays for 10 min), settings, and key/text typing from soft keyboard into both Windows and Linux.
+
+## H6 — Real Tablet Recovery & Resilience (`07-PROBLEMS.md`)
+1. Pair a real Android tablet with ExtraMonitor on Windows and Linux.
+2. Verify **screen-off** recovery: disable the virtual monitor in Windows Display Settings while connected -> wait 2 seconds -> confirm the "Windows turned this screen off" panel appears -> click "Turn it on" and confirm `SetDisplayConfig` restores it. Disable it again within 60 seconds and confirm "Copy a bug report" appears as the primary button.
+3. Verify **window return**: place two windows on the tablet, disconnect or sleep the tablet, drag one window to a new spot on the main monitor, leave the other untouched, wake/reconnect the tablet -> confirm the untouched window returns to the tablet and the user-moved window stays where you moved it.
+4. Verify **resilience without errors**: sleep and wake the tablet, switch Wi-Fi between 2.4 GHz and 5 GHz, sleep and wake the computer, unplug USB cable while Wi-Fi is available (virtual monitor stays for 10 s so windows do not jump), and change main display resolution.
+5. Verify **Safe Mode restore**: run `extramonitor.exe --restore` (or `extramonitord.exe --restore`) and confirm every virtual display detaches immediately.

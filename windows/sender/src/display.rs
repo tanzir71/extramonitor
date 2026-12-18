@@ -718,6 +718,13 @@ fn attach_virtual(device_path: &str, mode: &OutputMode, loud: bool) {
     }
 }
 
+/// Public entry point for ExtraMonitor's `screen-off` recovery (`04-ENGINE.md` / `07-PROBLEMS.md`):
+/// re-attaches a virtual monitor via the exact same `SetDisplayConfig` path used at joining.
+pub fn attach_virtual_monitor(device_path: &str, mode: &OutputMode) {
+    changed();
+    attach_virtual(device_path, mode, true);
+}
+
 /// The Win32 side of `monitor::VirtualMonitor`.
 pub struct Win32;
 

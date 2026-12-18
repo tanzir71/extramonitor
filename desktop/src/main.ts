@@ -376,15 +376,21 @@ function renderProblemPanel(st: State, prob: Problem): string {
           <button class="btn btn-quiet btn-full" data-act="bug-report">${copiedBug ? "Copied" : "Copy a bug report"}</button>
         </div>
       </aside>`;
-    case "screen-off":
+    case "screen-off": {
+      const suggestBug = prob.data?.suggestBugReport === "true";
+      const buttons = suggestBug
+        ? `<button class="btn btn-primary btn-full" data-act="bug-report">${copiedBug ? "Copied" : "Copy a bug report"}</button>
+           <button class="btn btn-secondary btn-full" data-act="fix" data-code="screen-off" data-screen="${escHtml(prob.screen || "")}">Turn it on</button>`
+        : `<button class="btn btn-primary btn-full" data-act="fix" data-code="screen-off" data-screen="${escHtml(prob.screen || "")}">Turn it on</button>
+           <button class="btn btn-quiet btn-full" data-act="bug-report">${copiedBug ? "Copied" : "Copy a bug report"}</button>`;
       return `<aside class="panel">
         <div class="panel-head"><h2>Windows turned this screen off</h2></div>
         <p class="panel-body-p">The tablet is connected, but Windows has its screen switched off. This can happen after a graphics driver update.</p>
         <div class="panel-bottom">
-          <button class="btn btn-primary btn-full" data-act="fix" data-code="screen-off" data-screen="${escHtml(prob.screen || "")}">Turn it on</button>
-          <button class="btn btn-quiet btn-full" data-act="bug-report">${copiedBug ? "Copied" : "Copy a bug report"}</button>
+          ${buttons}
         </div>
       </aside>`;
+    }
     case "firewall":
       return `<aside class="panel">
         <div class="panel-head"><h2>The firewall is in the way</h2></div>
